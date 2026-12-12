@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087d48">
+  <title>Chatzy | Connect with everyone</title>
+  <style>
+    :root{--green:#087d48;--green2:#25d366;--bg:#f0f2f5;--white:#fff;--text:#17221c;--muted:#66736b;--line:#e5ebe7;--danger:#b42318}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    button,input{font:inherit} .top{height:66px;background:var(--green);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1080px)/2));box-shadow:0 2px 8px #0002}
+    .brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:22px}
+    .top small{opacity:.85}.wrap{max-width:1080px;margin:34px auto;padding:0 18px}
+    .panel{background:var(--white);border-radius:18px;box-shadow:0 8px 30px #193b2810;overflow:hidden}
+    .hero{padding:34px;background:linear-gradient(135deg,#087d48,#0b9a5a);color:white}
+    .hero h1{margin:0 0 9px;font-size:clamp(27px,5vw,40px)}.hero p{margin:0;opacity:.9;line-height:1.5}
+    .content{padding:30px;max-width:600px;margin:auto}.center{text-align:center}.muted{color:var(--muted);line-height:1.5}
+    .google{border:1px solid #d8e0da;background:white;border-radius:10px;padding:13px 18px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;cursor:pointer;font-weight:700;color:#26332b;transition:.2s}
+    .google:hover{background:#f7faf8;border-color:#9bb8a5}.google:disabled{opacity:.6;cursor:wait}.g{font-weight:900;font-size:20px;color:#4285f4}
+    .status{margin:15px 0;padding:11px 13px;border-radius:9px;background:#eff8f2;color:#17633b;font-size:14px;display:none;line-height:1.45}.status.error{background:#fff1f0;color:var(--danger)}
+    .hidden{display:none!important}.field{margin:16px 0;text-align:left}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}.field input{width:100%;padding:13px;border:1px solid #d5ded8;border-radius:9px;outline:none}.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px #087d4818}
+    .primary{border:0;background:var(--green);color:white;padding:13px 18px;border-radius:9px;font-weight:700;cursor:pointer;width:100%}.primary:hover{background:#06683c}.secondary{background:#eef5f0;color:var(--green);border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .profile{display:flex;align-items:center;gap:14px;text-align:left;margin:4px 0 22px}.avatar{width:58px;height:58px;border-radius:50%;background:#d9f2e3;color:var(--green);display:grid;place-items:center;font-size:23px;font-weight:800;overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}
+    .appgrid{display:grid;grid-template-columns:290px 1fr;min-height:510px}.sidebar{border-right:1px solid var(--line);padding:22px}.main{padding:26px}.userrow{display:flex;align-items:center;gap:12px;margin-bottom:22px}.userrow strong{display:block}.userrow small{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{padding:9px 13px;border-radius:20px;background:#edf5ef;color:var(--green);font-size:13px;font-weight:700}.empty{border:1px dashed #cbd8cf;border-radius:14px;padding:30px;text-align:center;color:var(--muted);line-height:1.6}
+    .idbox{background:#f0f8f3;border:1px solid #d6eadc;padding:13px;border-radius:10px;margin:16px 0}.idbox strong{color:var(--green);font-size:22px;letter-spacing:1px}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}.foot{text-align:center;color:#78847d;font-size:12px;padding:20px}
+    @media(max-width:700px){.wrap{margin:16px auto;padding:0 10px}.appgrid{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.main{padding:20px}.content{padding:23px}.hero{padding:25px}.top{padding:0 16px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">✉</span> Chatzy</div>
+    <small>Chat. Connect. Share.</small>
+  </header>
+  <main class="wrap">
+    <section class="panel" id="loginView">
+      <div class="hero"><h1>Your conversations, together.</h1><p>Sign in to create your Chatzy account and get your unique Chatzy ID.</p></div>
+      <div class="content center">
+        <h2>Welcome to Chatzy</h2>
+        <p class="muted">Continue securely with your Google account.</p>
+        <button class="google" id="googleBtn"><span class="g">G</span> Continue with Google</button>
+        <div class="status" id="loginStatus"></div>
+        <p class="note">This is the first development version. Messaging, calls, groups and media sharing will be added in the next stages.</p>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="setupView">
+      <div class="hero"><h1>Set up your profile</h1><p>Choose a display name and a unique username to get started.</p></div>
+      <div class="content">
+        <div class="profile"><div class="avatar" id="setupAvatar">C</div><div><strong id="setupGoogleName">Your Google account</strong><div class="muted" id="setupEmail"></div></div></div>
+        <div class="field"><label for="displayName">Display name</label><input id="displayName" maxlength="40" placeholder="e.g. Ali Khan"></div>
+        <div class="field"><label for="username">Unique username</label><input id="username" maxlength="20" placeholder="e.g. ali_khan" autocomplete="off"><small class="muted">3–20 characters. Letters, numbers and underscores only.</small></div>
+        <button class="primary" id="saveProfileBtn">Create my Chatzy account</button>
+        <div class="status" id="setupStatus"></div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="appView">
+      <div class="appgrid">
+        <aside class="sidebar">
+          <div class="userrow"><div class="avatar" id="userAvatar">C</div><div><strong id="userName">Chatzy user</strong><small id="userHandle">@username</small></div></div>
+          <div class="idbox"><small>Your Chatzy number</small><br><strong id="chatzyId">03XXXXXXXXX</strong></div>
+          <button class="secondary" id="copyIdBtn">Copy Chatzy number</button>
+          <div class="tabs"><span class="tab">Chats</span><span class="tab">Calls</span><span class="tab">Status</span></div>
+          <button class="secondary" id="signOutBtn">Sign out</button>
+        </aside>
+        <section class="main">
+          <h2>Welcome to Chatzy 👋</h2>
+          <p class="muted">Your account is ready. This is your starting dashboard.</p>
+          <div class="empty"><strong>Your chats will appear here.</strong><br>Next we will add contact search, private messages, groups, voice notes, calls and status.</div>
+          <p class="note">Profile pictures and media uploads will be connected after we choose a free media-storage service. Your Google profile photo is shown here when available.</p>
+        </section>
+      </div>
+    </section>
+    <div class="foot">Chatzy • Early development build</div>
+  </main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import { getDatabase, ref, get, set, runTransaction, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCD8F6XwjtsyMtXpK3Z5hhUljLDBZ_Lcgg",
+    authDomain: "chatzy-c141e.firebaseapp.com",
+    databaseURL: "https://chatzy-c141e-default-rtdb.firebaseio.com",
+    projectId: "chatzy-c141e",
+    storageBucket: "chatzy-c141e.firebasestorage.app",
+    messagingSenderId: "149730980316",
+    appId: "1:149730980316:web:024a8977ada8144858df19",
+    measurementId: "G-QK92HQ7H73"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  const $ = id => document.getElementById(id);
+  let currentUser = null;
+  const views = ["loginView","setupView","appView"];
+  function show(view){ views.forEach(v => $(v).classList.toggle("hidden",v!==view)); }
+  function message(id,text,error=false){ const el=$(id); el.textContent=text; el.classList.remove("hidden"); el.style.display="block"; el.classList.toggle("error",error); }
+  function hideMessage(id){const el=$(id);el.style.display="none";el.classList.remove("error");}
+  function initials(name){return (name||"C").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"C";}
+  function putAvatar(el,user,name){el.innerHTML="";if(user?.photoURL){const img=document.createElement("img");img.src=user.photoURL;img.alt="Profile";el.appendChild(img);}else{el.textContent=initials(name);}}
+
+  $("googleBtn").addEventListener("click", async()=>{
+    $("googleBtn").disabled=true; hideMessage("loginStatus");
+    try{await signInWithPopup(auth,provider);}
+    catch(e){message("loginStatus",friendlyError(e),true);}
+    finally{$("googleBtn").disabled=false;}
+  });
+
+  function friendlyError(e){
+    const code=e?.code||"";
+    if(code.includes("unauthorized-domain")) return "This website domain is not authorized. Firebase Console > Authentication > Settings > Authorized domains mein apna domain add karo. Local testing ke liye localhost add hona chahiye.";
+    if(code.includes("popup-blocked")) return "Browser ne popup block kar diya. Address bar ke paas popup permission allow karo.";
+    if(code.includes("operation-not-allowed")) return "Firebase Console > Authentication > Sign-in method mein Google provider enable karo.";
+    return e?.message||"Something went wrong. Please try again.";
+  }
+
+  onAuthStateChanged(auth, async user=>{
+    currentUser=user;
+    if(!user){show("loginView");return;}
+    try{
+      const snap=await get(ref(db,"users/"+user.uid));
+      if(snap.exists()){renderDashboard(snap.val(),user);}
+      else{
+        $("setupGoogleName").textContent=user.displayName||"Google user";
+        $("setupEmail").textContent=user.email||"";
+        $("displayName").value=user.displayName||"";
+        putAvatar($("setupAvatar"),user,user.displayName);
+        show("setupView");
+      }
+    }catch(e){show("setupView");message("setupStatus","Database access error: "+e.message,true);}
+  });
+
+  async function reserveChatzyNumber(uid){
+    for(let i=0;i<12;i++){
+      const digits=String(Math.floor(100000000+Math.random()*900000000));
+      const candidate="03"+digits; // 11 digits, app ID only (not a phone/SIM number)
+      const result=await runTransaction(ref(db,"chatzyIds/"+candidate),current=>current===null?uid:current);
+      if(result.committed && result.snapshot.val()===uid) return candidate;
+    }
+    throw new Error("Could not reserve a unique Chatzy number. Please try again.");
+  }
+
+  $("saveProfileBtn").addEventListener("click",async()=>{
+    if(!currentUser)return;
+    const displayName=$("displayName").value.trim();
+    const username=$("username").value.trim().toLowerCase();
+    if(displayName.length<2){message("setupStatus","Please enter a display name (at least 2 characters).",true);return;}
+    if(!/^[a-z0-9_]{3,20}$/.test(username)){message("setupStatus","Username must be 3–20 characters and use only letters, numbers or underscores.",true);return;}
+    $("saveProfileBtn").disabled=true;hideMessage("setupStatus");
+    try{
+      const usernameRef=ref(db,"usernames/"+username);
+      const claim=await runTransaction(usernameRef,current=>current===null?currentUser.uid:current);
+      if(!claim.committed || claim.snapshot.val()!==currentUser.uid) throw new Error("This username is already taken. Please choose another.");
+      let chatzyNumber;
+      try{chatzyNumber=await reserveChatzyNumber(currentUser.uid);}
+      catch(e){await set(usernameRef,null);throw e;}
+      const profile={uid:currentUser.uid,displayName,username,chatzyNumber,email:currentUser.email||"",photoURL:currentUser.photoURL||"",createdAt:Date.now(),provider:"google"};
+      await update(ref(db),{"users/"+currentUser.uid:profile,"chatzyIds/"+chatzyNumber:currentUser.uid,"usernames/"+username:currentUser.uid});
+      renderDashboard(profile,currentUser);
+    }catch(e){message("setupStatus",e.message||"Could not create your profile.",true);}
+    finally{$("saveProfileBtn").disabled=false;}
+  });
+
+  function renderDashboard(profile,user){
+    $("userName").textContent=profile.displayName||user.displayName||"Chatzy user";
+    $("userHandle").textContent="@"+(profile.username||"");
+    $("chatzyId").textContent=profile.chatzyNumber||"Not assigned";
+    putAvatar($("userAvatar"),{photoURL:profile.photoURL||user.photoURL},profile.displayName);
+    show("appView");
+  }
+  $("copyIdBtn").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText($("chatzyId").textContent);$("copyIdBtn").textContent="Copied!";setTimeout(()=>$("copyIdBtn").textContent="Copy Chatzy number",1500);}
+    catch{$("copyIdBtn").textContent="Select and copy the number";}
+  });
+  $("signOutBtn").addEventListener("click",()=>signOut(auth));
+</script>
+</body>
+</html>
