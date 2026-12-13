@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chatzy — Real-Time Messaging, Voice & Video Calls</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            chatzy: {
+              teal: '#00a884',
+              darkTeal: '#008069',
+              lightGreen: '#d9fdd3',
+              darkBubble: '#005c4b',
+              bgLight: '#f0f2f5',
+              bgChatLight: '#efeae2',
+              bgDark: '#111b21',
+              panelDark: '#202c33',
+              hoverDark: '#2a3942',
+              borderDark: '#2a3942',
+              blueTick: '#53bdeb'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; margin: 0; overflow: hidden; height: 100dvh; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(134, 150, 160, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(134, 150, 160, 0.55); }
+
+    .premium-header {
+      background: linear-gradient(135deg, #008069 0%, #009978 55%, #00a884 100%);
+    }
+    .dark .premium-header {
+      background: linear-gradient(135deg, #1b2830 0%, #202c33 100%);
+    }
+
+    .chat-wallpaper-default {
+      background-color: #efeae2;
+      background-image: radial-gradient(rgba(0, 168, 132, 0.08) 1.2px, transparent 1.2px), radial-gradient(rgba(17, 27, 33, 0.05) 1.2px, #efeae2 1.2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .dark .chat-wallpaper-default {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(0, 168, 132, 0.09) 1.2px, transparent 1.2px), radial-gradient(rgba(255, 255, 255, 0.03) 1.2px, #0b141a 1.2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .chat-wallpaper-mint { background: linear-gradient(135deg, #e0f7f1 0%, #c8efe5 100%); }
+    .dark .chat-wallpaper-mint { background: linear-gradient(135deg, #09221d 0%, #0d2f28 100%); }
+    .chat-wallpaper-midnight { background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%); }
+    .dark .chat-wallpaper-midnight { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    .chat-wallpaper-warm { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
+    .dark .chat-wallpaper-warm { background: linear-gradient(135deg, #271c10 0%, #362514 100%); }
+
+    .bubble-out { border-radius: 14px 2px 14px 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    .bubble-in { border-radius: 2px 14px 14px 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+    @keyframes chatzyRise_ { from {opacity:0;transform:translateY(18px) scale(.97)} to {opacity:1;transform:none} }
+    @keyframes chatzyLoad_ { from {width:0} to {width:100%} }
+    .chatzy-luxury .premium-header {background:linear-gradient(120deg,#101918,#173d32 55%,#8b6a2c)!important}
+    .chatzy-luxury .bubble-out {background:#174b3d!important;color:#f4f1e8!important}
+    .chatzy-luxury .bubble-in {background:#202b29!important;color:#f4f1e8!important}
+    .chatzy-luxury #app-shell {filter:saturate(.92)}
+  </style>
+</head>
+<body class="bg-[#f0f2f5] dark:bg-[#111b21] text-[#111b21] dark:text-[#e9edef] select-none sm:select-auto">
+
+
+  <div id="chatzy-splash" class="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-[#071b18] text-white">
+    <div class="absolute inset-0 opacity-40" style="background:radial-gradient(circle at 20% 20%,#00a884 0,transparent 35%),radial-gradient(circle at 80% 80%,#b78b35 0,transparent 32%),linear-gradient(135deg,#071b18,#101d28)"></div>
+    <div class="relative text-center px-6 animate-[chatzyRise_.8s_ease-out]">
+      <div class="mx-auto mb-6 w-20 h-20 rounded-[28px] bg-gradient-to-br from-[#00a884] to-[#b78b35] grid place-items-center shadow-2xl shadow-emerald-500/30 text-4xl">✦</div>
+      <div class="text-[10px] tracking-[.35em] text-emerald-300 font-bold mb-3">SPECIAL APP FOR STUDENTS</div>
+      <h1 class="text-5xl sm:text-6xl font-black tracking-tight">CHATZY</h1>
+      <div class="mt-4 text-xs tracking-[.3em] text-white/75">SECRET CONVERSATION</div>
+      <div class="mt-8 inline-flex px-4 py-2 rounded-full border border-amber-300/40 bg-white/5 text-[10px] tracking-[.25em] text-amber-200 font-bold">MAD BY ASJAD TALAT</div>
+      <div class="mt-10 h-1 w-40 mx-auto rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 animate-[chatzyLoad_2.1s_ease-in-out_forwards]"></div></div>
+      <button id="chatzy-splash-skip" class="mt-6 text-xs text-white/60 underline underline-offset-4">Skip intro</button>
+    </div>
+  </div>
+  <div id="chatzy-lock-screen" class="hidden fixed inset-0 z-[190] bg-[#081713] text-white items-center justify-center p-6">
+    <div class="w-full max-w-sm text-center">
+      <div class="mx-auto w-16 h-16 rounded-3xl bg-gradient-to-br from-[#00a884] to-[#b78b35] grid place-items-center text-3xl">🔒</div>
+      <h2 class="text-2xl font-bold mt-5">Chatzy is locked</h2>
+      <p class="text-sm text-white/60 mt-2">Enter your PIN to continue</p>
+      <input id="chatzy-unlock-pin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN" class="mt-6 w-full text-center tracking-[.5em] text-xl rounded-2xl bg-white/10 border border-white/15 p-4 outline-none focus:border-emerald-400"/>
+      <button id="chatzy-unlock-btn" class="mt-3 w-full rounded-2xl bg-[#00a884] py-3 font-bold">Unlock Chatzy</button>
+      <p id="chatzy-lock-error" class="text-sm text-red-300 mt-3"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- 1. WELCOME & AUTHENTICATION SCREEN -->
+  <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#e7f8f3] via-[#f0f2f5] to-[#d9fdd3] dark:from-[#0b141a] dark:via-[#111b21] dark:to-[#09241e] p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white/95 dark:bg-[#202c33]/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/60 dark:border-[#2a3942] p-7 sm:p-9 transition-all">
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-[#008069] to-[#00a884] flex items-center justify-center shadow-xl shadow-[#00a884]/30 mb-4 ring-4 ring-[#00a884]/15">
+          <svg class="w-12 h-12 text-white" viewBox="0 0 48 48" fill="none">
+            <path d="M24 6C13.5066 6 5 13.6112 5 23C5 27.326 6.8142 31.275 9.8058 34.274L7.5 41.5L15.324 38.892C17.959 40.237 20.903 41 24 41C34.4934 41 43 33.3888 43 24C43 14.6112 34.4934 6 24 6Z" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M17 20.5H31L21 29.5H31" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00a884]/10 text-[#008069] dark:text-[#00a884] text-xs font-semibold tracking-wide uppercase mb-2">
+          <span>End-to-End Cloud Sync</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Welcome to Chatzy</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
+          Fast, private real-time messaging, groups & communities, media sharing, and your permanent 11-digit Chatzy number.
+        </p>
+      </div>
+
+      <div id="auth-buttons-group" class="space-y-3.5">
+        <button id="btn-google-login" type="button" class="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#008069] to-[#00a884] hover:brightness-105 active:scale-[0.99] text-white font-semibold shadow-lg shadow-[#00a884]/25 transition-all cursor-pointer">
+          <svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.01v3.14C3.05 21.23 7.24 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.01C.37 7.45 0 8.88 0 10.38s.37 2.93 1.01 4.2l4.02-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.77 1.01 6.82l4.02 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+          <span class="flex-shrink mx-3 text-xs text-gray-400 uppercase font-medium">or instant access</span>
+          <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+        </div>
+
+        <button id="btn-instant-login" type="button" class="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 dark:bg-[#2a3942] dark:hover:bg-[#344650] text-gray-800 dark:text-gray-100 font-medium text-sm transition-all cursor-pointer">
+          <svg class="w-4 h-4 text-[#00a884]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span>Instant Cloud Account</span>
+        </button>
+
+        <button id="btn-open-firebase-config" type="button" class="w-full text-center text-xs text-gray-400 hover:text-[#00a884] pt-2 transition-colors cursor-pointer">
+          ⚙️ Configure Custom Firebase Project Keys
+        </button>
+      </div>
+
+      <div id="auth-loading-box" class="hidden mt-4 p-4 rounded-2xl bg-[#00a884]/10 border border-[#00a884]/25 flex items-center justify-center gap-3">
+        <div class="w-5 h-5 border-2 border-[#00a884] border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
+        <span id="auth-loading-text" class="text-xs sm:text-sm font-semibold text-[#008069] dark:text-[#00a884]">Restoring your Chatzy session...</span>
+      </div>
+
+      <div id="auth-status-msg" class="hidden mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-xs text-center"></div>
+
+      <p class="mt-6 text-[11px] text-center text-gray-400">
+        Your 11-digit Chatzy number is permanently linked to your account across devices.
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. PROFILE SETUP / ONBOARDING MODAL (Only shown once for brand-new accounts) -->
+  <div id="profile-setup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2a3942] p-6 sm:p-8">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white">Complete Your Profile</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Claim your permanent @username & Chatzy number</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-[#00a884]/15 text-[#00a884] text-xs font-semibold">One-Time Setup</span>
+      </div>
+
+      <form id="profile-setup-form" class="space-y-4">
+        <div class="flex flex-col items-center">
+          <div class="relative group cursor-pointer" onclick="document.getElementById('setup-dp-input').click()">
+            <img id="setup-dp-preview" src="https://placehold.co/160x160/00a884/ffffff?text=DP" alt="Avatar" class="w-24 h-24 rounded-full object-cover border-4 border-[#00a884]/30 shadow-md" />
+            <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#00a884] text-white flex items-center justify-center shadow">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </span>
+          </div>
+          <input type="file" id="setup-dp-input" accept="image/*" class="hidden" />
+          <span class="text-[11px] text-gray-400 mt-1.5">Tap to upload profile photo</span>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#00a884]/10 border border-[#00a884]/25 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-[#008069] dark:text-[#00a884]">Your Permanent Chatzy Number</span>
+            <div id="setup-chatzy-number" class="text-lg font-mono font-bold text-gray-900 dark:text-white tracking-wider mt-0.5">Generating...</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111b21] text-[11px] font-medium text-[#00a884] shadow-sm">11-Digit ID</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Display Name *</label>
+          <input type="text" id="setup-display-name" required maxlength="40" placeholder="e.g., Asjad Talat" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-sm focus:outline-none focus:border-[#00a884]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Unique Username *</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 text-gray-400 font-semibold text-sm">@</span>
+            <input type="text" id="setup-username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+" placeholder="asjadtalat" class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-sm focus:outline-none focus:border-[#00a884]" />
+          </div>
+          <p class="text-[11px] text-gray-400 mt-1">Letters, numbers, and underscores only.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">About</label>
+          <input type="text" id="setup-about" maxlength="120" value="Hey there! I am using Chatzy." class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-sm focus:outline-none focus:border-[#00a884]" />
+        </div>
+
+        <button type="submit" id="btn-save-profile-setup" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#008069] to-[#00a884] hover:brightness-105 text-white font-semibold text-sm shadow-lg shadow-[#00a884]/25 transition-all cursor-pointer">
+          Save & Start Chatting
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden h-[100dvh] w-screen flex flex-col md:flex-row overflow-hidden bg-[#f0f2f5] dark:bg-[#111b21]">
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar-pane" class="w-full md:w-[390px] lg:w-[420px] h-full min-h-0 flex flex-col bg-white dark:bg-[#111b21] border-r border-gray-200 dark:border-[#2a3942] flex-shrink-0 z-10 shadow-sm">
+
+      <!-- Sidebar Top Header -->
+      <header class="px-4 py-3 premium-header text-white flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shadow-inner flex-shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none">
+              <path d="M24 6C13.5066 6 5 13.6112 5 23C5 27.326 6.8142 31.275 9.8058 34.274L7.5 41.5L15.324 38.892C17.959 40.237 20.903 41 24 41C34.4934 41 43 33.3888 43 24C43 14.6112 34.4934 6 24 6Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M17 20.5H31L21 29.5H31" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <span id="sidebar-header-title" class="text-lg font-bold tracking-tight block leading-tight">Chatzy</span>
+            <span id="sidebar-header-sub" class="text-[11px] text-white/80 font-mono block truncate"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button onclick="openCreateStatusModal()" title="Post Status Update" class="p-2 rounded-full hover:bg-white/15 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          </button>
+          <button onclick="openCreateGroupModal('group')" title="New Group" class="p-2 rounded-full hover:bg-white/15 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </button>
+          <button onclick="openNewChatDrawer()" title="New Chat, Contact & Dialer" class="p-2 rounded-full hover:bg-white/15 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- TOP TABS BAR (Chats | Updates | Calls | Settings at the TOP on BOTH Mobile & Desktop) -->
+      <nav class="flex premium-header text-white/75 text-xs font-semibold uppercase tracking-wider border-t border-white/10 dark:border-[#2a3942] flex-shrink-0 shadow-xs">
+        <button type="button" data-tab="chats" class="nav-tab-btn flex-1 py-3 flex items-center justify-center gap-1.5 border-b-[3px] border-white text-white cursor-pointer transition-all">
+          <span>Chats</span>
+          <span id="badge-unread-top" class="hidden px-1.5 py-0.2 rounded-full bg-white text-[#008069] text-[10px] font-bold">0</span>
+        </button>
+        <button type="button" data-tab="updates" class="nav-tab-btn flex-1 py-3 flex items-center justify-center gap-1.5 border-b-[3px] border-transparent hover:text-white cursor-pointer transition-all">
+          <span>Updates</span>
+          <span id="badge-status-dot" class="hidden w-2 h-2 rounded-full bg-[#25d366]"></span>
+        </button>
+        <button type="button" data-tab="calls" class="nav-tab-btn flex-1 py-3 flex items-center justify-center gap-1.5 border-b-[3px] border-transparent hover:text-white cursor-pointer transition-all">
+          <span>Calls</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-tab-btn flex-1 py-3 flex items-center justify-center gap-1.5 border-b-[3px] border-transparent hover:text-white cursor-pointer transition-all">
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Search Bar -->
+      <div id="sidebar-search-wrapper" class="p-2.5 bg-white dark:bg-[#111b21] border-b border-gray-100 dark:border-[#202c33] flex-shrink-0">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="sidebar-search-input" placeholder="Search chats, @username, or 03... number" class="w-full pl-10 pr-8 py-2 rounded-xl bg-[#f0f2f5] dark:bg-[#202c33] text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#00a884]" />
+          <button id="sidebar-search-clear" class="hidden absolute right-2.5 text-gray-400 hover:text-gray-600 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: CHATS LIST -->
+      <div id="tab-content-chats" class="flex-1 min-h-0 overflow-y-auto relative">
+        <div id="chats-list-container" class="divide-y divide-gray-100 dark:divide-[#202c33]"></div>
+        <button onclick="openNewChatDrawer()" title="New Chat" class="fixed md:absolute bottom-5 right-5 w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#008069] to-[#00a884] hover:brightness-105 text-white shadow-xl shadow-[#00a884]/35 flex items-center justify-center transition-transform active:scale-95 cursor-pointer z-20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </button>
+      </div>
+
+      <!-- TAB 2: UPDATES / STATUS LIST -->
+      <div id="tab-content-updates" class="hidden flex-1 min-h-0 overflow-y-auto p-4 space-y-5">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2.5">My Status</h3>
+          <div onclick="openCreateStatusModal()" class="flex items-center gap-3.5 p-3 rounded-2xl bg-gray-50 dark:bg-[#202c33] hover:border-[#00a884] border border-transparent transition-colors cursor-pointer">
+            <div class="relative">
+              <img id="my-status-avatar" src="https://placehold.co/100x100/00a884/ffffff?text=Me" class="w-12 h-12 rounded-full object-cover ring-2 ring-[#00a884] ring-offset-2 dark:ring-offset-[#111b21]" />
+              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#00a884] text-white flex items-center justify-center border-2 border-white dark:border-[#111b21] shadow text-xs font-bold">+</span>
+            </div>
+            <div>
+              <p class="font-semibold text-sm text-gray-900 dark:text-white">My Status</p>
+              <p id="my-status-subtitle" class="text-xs text-gray-500 dark:text-gray-400">Tap to add status update (24h)</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2.5">Recent Updates</h3>
+          <div id="contacts-statuses-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CALLS HISTORY LIST -->
+      <div id="tab-content-calls" class="hidden flex-1 min-h-0 overflow-y-auto p-3">
+        <div class="flex items-center justify-between px-2 py-1.5 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Recent Calls</span>
+          <button onclick="clearAllCallHistory()" class="text-xs text-red-500 hover:underline cursor-pointer">Clear Logs</button>
+        </div>
+        <div id="calls-history-list" class="space-y-1"></div>
+      </div>
+
+      <!-- TAB 4: SETTINGS -->
+      <div id="tab-content-settings" class="hidden flex-1 min-h-0 overflow-y-auto">
+        <div class="p-5 flex flex-col items-center text-center border-b border-gray-100 dark:border-[#202c33] bg-gradient-to-b from-[#00a884]/10 to-transparent">
+          <div class="relative cursor-pointer group" onclick="openEditProfileModal()">
+            <img id="settings-profile-dp" src="https://placehold.co/120x120/00a884/ffffff?text=U" class="w-24 h-24 rounded-full object-cover border-4 border-[#00a884]/40 shadow-lg" />
+            <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#00a884] text-white flex items-center justify-center text-xs shadow">📷</span>
+          </div>
+          <h2 id="settings-display-name" class="mt-3 text-lg font-bold text-gray-900 dark:text-white">User</h2>
+          <p id="settings-username-number" class="text-xs text-[#008069] dark:text-[#00a884] font-mono font-semibold mt-0.5">@username • 03000000000</p>
+          <p id="settings-about-text" class="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-xs truncate">Hey there! I am using Chatzy.</p>
+
+          <div class="grid grid-cols-3 gap-2.5 w-full mt-4">
+            <button onclick="openEditProfileModal()" class="flex flex-col items-center justify-center p-3 rounded-2xl border border-gray-200 dark:border-[#2a3942] bg-white dark:bg-[#202c33] hover:border-[#00a884] transition-all cursor-pointer shadow-2xs">
+              <span class="text-base mb-0.5">🖼️</span>
+              <span class="text-xs font-medium">Change DP</span>
+            </button>
+            <button onclick="openNewChatDrawer()" class="flex flex-col items-center justify-center p-3 rounded-2xl border border-gray-200 dark:border-[#2a3942] bg-white dark:bg-[#202c33] hover:border-[#00a884] transition-all cursor-pointer shadow-2xs">
+              <span class="text-base mb-0.5">👥</span>
+              <span class="text-xs font-medium">Contacts</span>
+            </button>
+            <button onclick="copyMyChatzyNumber()" class="flex flex-col items-center justify-center p-3 rounded-2xl border border-gray-200 dark:border-[#2a3942] bg-white dark:bg-[#202c33] hover:border-[#00a884] transition-all cursor-pointer shadow-2xs">
+              <span class="text-base mb-0.5">📋</span>
+              <span class="text-xs font-medium">Copy Number</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="divide-y divide-gray-100 dark:divide-[#202c33]">
+          <button onclick="openEditProfileModal()" class="w-full px-5 py-3.5 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#202c33] text-left cursor-pointer">
+            <span class="w-9 h-9 rounded-xl bg-[#00a884]/10 text-[#00a884] flex items-center justify-center">👤</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium">Profile & DP Settings</p>
+              <p class="text-xs text-gray-400">Update profile picture, display name & about</p>
+            </div>
+          </button>
+
+          <button onclick="openSettingsSubpanel('chats')" class="w-full px-5 py-3.5 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#202c33] text-left cursor-pointer">
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">🎨</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium">Chats & Wallpaper</p>
+              <p class="text-xs text-gray-400">Customize chat wallpaper theme</p>
+            </div>
+          </button>
+
+          <button onclick="toggleTheme()" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-[#202c33] text-left cursor-pointer">
+            <div class="flex items-center gap-4">
+              <span class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">🌓</span>
+              <div>
+                <p class="text-sm font-medium">Dark Mode</p>
+                <p id="theme-status-label" class="text-xs text-gray-400">Light / Dark appearance</p>
+              </div>
+            </div>
+            <div class="w-11 h-6 rounded-full bg-gray-300 dark:bg-[#00a884] p-0.5 transition-colors flex items-center">
+              <div class="w-5 h-5 rounded-full bg-white shadow transform dark:translate-x-5 transition-transform"></div>
+            </div>
+          </button>
+
+          <button type="button" id="btn-logout-action" onclick="window.handleLogout()" class="w-full px-5 py-4 flex items-center gap-4 hover:bg-red-50 dark:hover:bg-red-950/30 text-left text-red-600 cursor-pointer">
+            <span class="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center">🚪</span>
+            <div class="flex-1">
+              <p class="text-sm font-semibold">Log Out</p>
+              <p class="text-xs text-red-400">Sign out from this device</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE -->
+    <main id="main-workspace" class="hidden md:flex flex-1 flex-col h-full relative bg-[#f0f2f5] dark:bg-[#0b141a]">
+      <div id="empty-chat-placeholder" class="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#f8f9fa] dark:bg-[#222e35] border-b-4 border-[#00a884]">
+        <div class="w-24 h-24 rounded-3xl bg-[#00a884]/10 text-[#00a884] flex items-center justify-center mb-6 shadow-sm">
+          <svg class="w-14 h-14" viewBox="0 0 48 48" fill="none">
+            <path d="M24 6C13.5066 6 5 13.6112 5 23C5 27.326 6.8142 31.275 9.8058 34.274L7.5 41.5L15.324 38.892C17.959 40.237 20.903 41 24 41C34.4934 41 43 33.3888 43 24C43 14.6112 34.4934 6 24 6Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M17 20.5H31L21 29.5H31" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Chatzy for Web & Mobile</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 max-w-md mt-2 leading-relaxed">
+          Search any @username or 11-digit number across devices, message yourself, manage groups & communities, and share clickable links & media.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="openNewChatDrawer()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#008069] to-[#00a884] hover:brightness-105 text-white text-sm font-semibold shadow-md transition-all cursor-pointer">
+            + Start New Chat
+          </button>
+          <button onclick="openSelfChat()" class="px-5 py-2.5 rounded-full bg-white dark:bg-[#2a3942] text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 text-sm font-medium hover:border-[#00a884] transition-all cursor-pointer">
+            📝 Message Yourself
+          </button>
+        </div>
+      </div>
+
+      <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+        <header class="px-3 sm:px-4 py-2.5 bg-white dark:bg-[#202c33] border-b border-gray-200 dark:border-[#2a3942] flex items-center justify-between z-10 shadow-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="closeMobileChat()" class="md:hidden p-2 -ml-1 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a3942] text-gray-600 dark:text-gray-300 cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div onclick="openActiveChatInfo()" class="flex items-center gap-3 min-w-0 cursor-pointer">
+              <div class="relative flex-shrink-0">
+                <img id="chat-header-dp" src="https://placehold.co/100x100/00a884/ffffff?text=C" class="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" />
+                <span id="chat-header-online-dot" class="hidden absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#25d366] border-2 border-white dark:border-[#202c33]"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 id="chat-header-name" class="font-semibold text-sm sm:text-base text-gray-900 dark:text-white truncate">Contact Name</h3>
+                  <span id="chat-header-type-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#00a884]/15 text-[#008069] dark:text-[#00a884]"></span>
+                </div>
+                <p id="chat-header-status" class="text-xs text-gray-500 dark:text-gray-400 truncate">tap here for info & media</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <button onclick="initiateCall('video')" title="Video Call" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a3942] text-[#00a884] transition-colors cursor-pointer">📹</button>
+            <button onclick="initiateCall('voice')" title="Voice Call" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a3942] text-[#00a884] transition-colors cursor-pointer">📞</button>
+            <button onclick="openActiveChatInfo()" title="Info, Media & Group Settings" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a3942] text-gray-600 dark:text-gray-300 transition-colors cursor-pointer font-bold">⋮</button>
+          </div>
+        </header>
+
+        <div id="messages-feed" class="flex-1 overflow-y-auto p-3 sm:px-8 sm:py-5 space-y-2 chat-wallpaper-default"></div>
+
+        <!-- Admin-only Restriction Banner -->
+        <div id="admin-only-notice" class="hidden px-4 py-3 bg-gray-100 dark:bg-[#202c33] border-t border-gray-200 dark:border-[#2a3942] text-center text-xs text-gray-500 dark:text-gray-400 font-medium">
+          🔒 Only <b>admins</b> can send messages here.
+        </div>
+
+        <footer id="chat-composer-bar" class="px-3 py-2.5 bg-[#f0f2f5] dark:bg-[#202c33] flex items-center gap-2">
+          <button type="button" onclick="document.getElementById('chat-media-input').click()" title="Send Photo or Video" class="p-2.5 rounded-full bg-white dark:bg-[#2a3942] text-[#00a884] hover:bg-gray-50 shadow-2xs cursor-pointer flex-shrink-0">
+            📎
+          </button>
+          <input type="file" id="chat-media-input" accept="image/*,video/*" class="hidden" />
+          <div class="flex-1 flex items-center gap-1.5 bg-white dark:bg-[#2a3942] rounded-3xl px-4 py-1.5 shadow-2xs">
+            <input type="text" id="message-input" placeholder="Type a message or link..." autocomplete="off" class="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none py-1.5" />
+          </div>
+          <button type="button" id="chatzy-voice-btn" title="Record voice message" class="w-11 h-11 rounded-full bg-white dark:bg-[#2a3942] text-[#00a884] flex items-center justify-center shadow-sm flex-shrink-0 cursor-pointer">🎙</button>
+          <button type="button" onclick="sendTextMessage()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-[#008069] to-[#00a884] hover:brightness-105 text-white flex items-center justify-center shadow-md flex-shrink-0 cursor-pointer">➤</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- NEW CHAT MENU + DIALPAD + CONTACT SEARCH DRAWER/MODAL -->
+  <div id="new-chat-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2a3942] overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3.5 bg-white dark:bg-[#202c33] border-b border-gray-100 dark:border-[#2a3942] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="closeModal('new-chat-modal')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a3942] cursor-pointer">←</button>
+          <div>
+            <h3 class="font-bold text-base">New chat</h3>
+            <p id="new-chat-count-label" class="text-[11px] text-gray-400">Search @username or 11-digit number</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleDialpadPanel()" title="Number Dialer / Keypad" class="p-2 rounded-xl bg-[#00a884]/10 text-[#008069] dark:text-[#00a884] hover:bg-[#00a884]/20 font-mono text-xs font-bold cursor-pointer">
+          ::: Dial
+        </button>
+      </div>
+
+      <div class="p-3.5 space-y-2.5 border-b border-gray-100 dark:border-[#2a3942]">
+        <div class="flex items-center gap-2 px-3.5 py-2 rounded-full border-2 border-[#00a884] bg-white dark:bg-[#111b21]">
+          <span class="text-gray-400 text-sm">🔍</span>
+          <input type="text" id="contact-lookup-input" oninput="liveSearchUsersAndContacts()" placeholder="Search name, 03... number or @username" class="flex-1 bg-transparent text-sm focus:outline-none" />
+          <button type="button" onclick="forceCloudUserLookup()" class="px-3 py-1 rounded-full bg-[#00a884] text-white text-xs font-semibold cursor-pointer">Search</button>
+        </div>
+
+        <div id="dialpad-panel" class="hidden p-3 rounded-2xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] space-y-2">
+          <div class="flex items-center justify-between text-xs text-gray-500 px-1">
+            <span>Enter 11-digit Chatzy number</span>
+            <button type="button" onclick="toggleDialpadPanel()" class="text-[#00a884] font-semibold cursor-pointer">Hide</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <button type="button" onclick="appendDialDigit('1')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">1</button>
+            <button type="button" onclick="appendDialDigit('2')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">2</button>
+            <button type="button" onclick="appendDialDigit('3')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">3</button>
+            <button type="button" onclick="appendDialDigit('4')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">4</button>
+            <button type="button" onclick="appendDialDigit('5')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">5</button>
+            <button type="button" onclick="appendDialDigit('6')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">6</button>
+            <button type="button" onclick="appendDialDigit('7')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">7</button>
+            <button type="button" onclick="appendDialDigit('8')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">8</button>
+            <button type="button" onclick="appendDialDigit('9')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">9</button>
+            <button type="button" onclick="appendDialDigit('03')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-xs shadow-2xs cursor-pointer">03</button>
+            <button type="button" onclick="appendDialDigit('0')" class="py-2 rounded-xl bg-white dark:bg-[#202c33] font-semibold text-sm shadow-2xs cursor-pointer">0</button>
+            <button type="button" onclick="backspaceDialDigit()" class="py-2 rounded-xl bg-red-500/10 text-red-500 font-semibold text-sm cursor-pointer">⌫</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-[#2a3942]">
+        <button type="button" onclick="closeModal('new-chat-modal'); openCreateGroupModal('group')" class="w-full px-4 py-3 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#182229] text-left cursor-pointer">
+          <span class="w-11 h-11 rounded-full bg-[#00a884] text-white flex items-center justify-center text-lg flex-shrink-0">👥+</span>
+          <div>
+            <p class="font-medium text-[15px]">New group</p>
+            <p class="text-[11px] text-gray-400">Create a group with DP & admin controls</p>
+          </div>
+        </button>
+
+        <button type="button" onclick="focusAddContactBox()" class="w-full px-4 py-3 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#182229] text-left cursor-pointer">
+          <span class="w-11 h-11 rounded-full bg-[#00a884] text-white flex items-center justify-center text-lg flex-shrink-0">👤+</span>
+          <div>
+            <p class="font-medium text-[15px]">New contact</p>
+            <p class="text-[11px] text-gray-400">Find & save by @username or 11-digit number</p>
+          </div>
+        </button>
+
+        <button type="button" onclick="closeModal('new-chat-modal'); openCreateGroupModal('community')" class="w-full px-4 py-3 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#182229] text-left cursor-pointer">
+          <span class="w-11 h-11 rounded-full bg-[#008069] text-white flex items-center justify-center text-lg flex-shrink-0">🌐</span>
+          <div>
+            <p class="font-medium text-[15px]">New community</p>
+            <p class="text-[11px] text-gray-400">Create a separate announcement community</p>
+          </div>
+        </button>
+
+        <!-- Message Yourself -->
+        <button type="button" onclick="openSelfChat()" class="w-full px-4 py-3 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#182229] text-left cursor-pointer">
+          <img id="new-chat-self-dp" src="https://placehold.co/100x100/00a884/ffffff?text=Me" class="w-11 h-11 rounded-full object-cover flex-shrink-0 border border-[#00a884]/40" />
+          <div class="min-w-0 flex-1">
+            <p id="new-chat-self-label" class="font-semibold text-sm truncate">@username (You)</p>
+            <p class="text-xs text-gray-400">Message yourself</p>
+          </div>
+        </button>
+
+        <div id="save-contact-box" class="hidden p-4 bg-[#00a884]/5 space-y-2.5">
+          <p id="save-contact-target-info" class="text-xs font-semibold text-[#008069] dark:text-[#00a884]"></p>
+          <div class="flex gap-2">
+            <input type="text" id="lookup-custom-saved-name" placeholder="Save contact name (optional)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-xs" />
+            <button type="button" onclick="saveLookedUpContact()" class="px-4 py-2 rounded-xl bg-[#00a884] text-white text-xs font-semibold cursor-pointer">Save</button>
+          </div>
+        </div>
+
+        <div class="px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 bg-gray-50/70 dark:bg-[#111b21]/50">
+          Chatzy Users & Contacts
+        </div>
+        <div id="new-chat-users-results" class="divide-y divide-gray-100 dark:divide-[#2a3942]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Group OR Community Modal (Separate Types + DP + Description + Admin Settings) -->
+  <div id="create-group-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2a3942] overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 premium-header text-white flex items-center justify-between">
+        <h3 id="create-group-modal-title" class="font-bold text-lg">New Group</h3>
+        <button onclick="closeModal('create-group-modal')" class="p-1.5 rounded-full hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div class="flex items-center gap-3.5">
+          <div onclick="document.getElementById('new-group-dp-input').click()" class="w-16 h-16 rounded-full bg-[#00a884]/15 text-[#00a884] flex items-center justify-center cursor-pointer overflow-hidden border-2 border-dashed border-[#00a884] flex-shrink-0">
+            <img id="new-group-dp-preview" class="hidden w-full h-full object-cover" />
+            <span id="new-group-dp-placeholder" class="text-xs font-bold">+ DP</span>
+          </div>
+          <input type="file" id="new-group-dp-input" accept="image/*" class="hidden" />
+          <div class="flex-1 space-y-2">
+            <input type="text" id="new-group-name" placeholder="Name *" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-sm focus:outline-none focus:border-[#00a884]" />
+            <input type="text" id="new-group-desc" placeholder="Description (optional)" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-xs focus:outline-none focus:border-[#00a884]" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-gray-50 dark:bg-[#111b21] flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold">Send Messages Permission</p>
+            <p class="text-[11px] text-gray-400">Who can send messages</p>
+          </div>
+          <select id="new-group-send-perm" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#202c33] border border-gray-200 dark:border-[#2a3942] text-xs font-semibold">
+            <option value="everyone">Everyone</option>
+            <option value="admins">Only Admins</option>
+          </select>
+        </div>
+
+        <div id="group-members-checklist" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        <button onclick="createNewGroup()" class="w-full py-3 rounded-2xl bg-[#00a884] hover:bg-[#008f70] text-white font-semibold text-sm shadow cursor-pointer">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Status Modal -->
+  <div id="create-status-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 premium-header text-white flex items-center justify-between">
+        <h3 class="font-bold">Post 24-Hour Status</h3>
+        <button onclick="closeModal('create-status-modal')" class="cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex gap-2">
+          <select id="chatzy-status-type" class="flex-1 p-2 rounded-xl bg-gray-100 dark:bg-[#111b21] text-sm"><option value="text">Text status</option><option value="photo">Photo status</option><option value="video">Video status</option><option value="link">Link status</option></select>
+          <input id="chatzy-status-color" type="color" value="#008069" title="Text background" class="w-12 h-10 rounded-lg"/>
+        </div>
+        <textarea id="status-text-input" rows="4" placeholder="Type a status update or caption..." class="w-full p-4 rounded-2xl bg-[#008069] text-white placeholder-white/70 text-center font-semibold text-lg focus:outline-none"></textarea>
+        <input id="chatzy-status-url" type="url" placeholder="https://example.com" class="hidden w-full p-3 rounded-xl bg-gray-100 dark:bg-[#111b21] text-sm"/>
+        <input id="chatzy-status-file" type="file" accept="image/*,video/*" class="hidden"/>
+        <button type="button" id="chatzy-status-file-btn" class="hidden w-full py-2 rounded-xl bg-gray-100 dark:bg-[#111b21] text-sm">Choose photo/video</button>
+        <p id="chatzy-status-hint" class="text-[11px] text-gray-400">Text status expires after 24 hours.</p>
+        <button onclick="publishStatusUpdate()" class="w-full py-3 rounded-2xl bg-[#00a884] text-white font-semibold text-sm shadow cursor-pointer">Share Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info / Group Admin Settings / Media Modal -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div id="info-modal-content" class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2a3942] overflow-hidden max-h-[90vh] overflow-y-auto p-6"></div>
+  </div>
+
+  <!-- Edit My Profile & DP Modal -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Edit Profile & DP</h3>
+        <button onclick="closeModal('edit-profile-modal')" class="cursor-pointer">✕</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <img id="edit-dp-preview" onclick="document.getElementById('edit-dp-input').click()" src="" class="w-24 h-24 rounded-full object-cover border-4 border-[#00a884]/40 cursor-pointer shadow" />
+        <input type="file" id="edit-dp-input" accept="image/*" class="hidden" />
+        <button type="button" onclick="document.getElementById('edit-dp-input').click()" class="mt-2 px-3 py-1 rounded-full bg-[#00a884]/15 text-[#008069] dark:text-[#00a884] text-xs font-semibold cursor-pointer">
+          Change Profile Picture (DP)
+        </button>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-gray-400">Display Name</label>
+        <input id="edit-display-name" class="w-full mt-1 px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-sm" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-gray-400">About</label>
+        <input id="edit-about" class="w-full mt-1 px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-sm" />
+      </div>
+      <button onclick="saveEditedProfile()" class="w-full py-2.5 rounded-xl bg-[#00a884] text-white font-semibold text-sm cursor-pointer">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Settings Subpanel Modal -->
+  <div id="settings-subpanel-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-[#202c33] rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2a3942] overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-6 py-4 premium-header text-white flex items-center justify-between">
+        <h3 id="settings-subpanel-title" class="font-bold text-lg">Settings</h3>
+        <button onclick="closeModal('settings-subpanel-modal')" class="p-1.5 rounded-full hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <div id="settings-subpanel-body" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Config Modal -->
+  <div id="firebase-config-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#202c33] rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Firebase Cloud Configuration</h3>
+        <button onclick="closeModal('firebase-config-modal')" class="cursor-pointer">✕</button>
+      </div>
+      <textarea id="custom-firebase-json" rows="7" class="w-full p-3 rounded-xl bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] font-mono text-xs"></textarea>
+      <div class="flex gap-2">
+        <button onclick="applyCustomFirebaseConfig()" class="flex-1 py-2.5 rounded-xl bg-[#00a884] text-white text-xs font-semibold cursor-pointer">Connect & Apply</button>
+        <button onclick="closeModal('firebase-config-modal')" class="px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#2a3942] text-xs font-semibold cursor-pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebRTC Call Overlay -->
+  <div id="webrtc-call-overlay" class="hidden fixed inset-0 z-[90] bg-[#0b141a] text-white flex flex-col justify-between p-6">
+    <div class="text-center pt-8">
+      <img id="call-peer-dp" src="https://placehold.co/120x120/00a884/ffffff?text=C" class="w-24 h-24 rounded-full object-cover mx-auto border-2 border-[#00a884] mb-3" />
+      <h2 id="call-peer-name" class="text-2xl font-bold">Contact</h2>
+      <p id="call-status-text" class="text-sm text-gray-300 mt-1">Calling...</p>
+    </div>
+    <div class="text-center text-xs text-gray-300" id="chatzy-call-timer">Connecting…</div>
+    <div class="flex flex-wrap justify-center gap-3 pb-8">
+      <button id="chatzy-call-mute" onclick="toggleCallMute()" class="px-4 py-3 rounded-full bg-white/10">Mute</button>
+      <button id="chatzy-call-speaker" onclick="toggleCallSpeaker()" class="px-4 py-3 rounded-full bg-white/10">Speaker: Off</button>
+      <button id="chatzy-call-camera" onclick="toggleCallCamera()" class="px-4 py-3 rounded-full bg-white/10">Camera: On</button>
+      <button onclick="endCurrentCall()" class="px-6 py-3 rounded-full bg-red-600 text-white font-semibold cursor-pointer">End Call</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously,
+      setPersistence, browserLocalPersistence,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      initializeFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
+      collection, query, where, onSnapshot, getDocs, runTransaction,
+      serverTimestamp, arrayUnion, arrayRemove, increment
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+    const defaultFirebaseConfig = {
+      apiKey: "AIzaSyCD8F6XwjtsyMtXpK3Z5hhUljLDBZ_Lcgg",
+      authDomain: "chatzy-c141e.firebaseapp.com",
+      projectId: "chatzy-c141e",
+      storageBucket: "chatzy-c141e.firebasestorage.app",
+      messagingSenderId: "149730980316",
+      appId: "1:149730980316:web:024a8977ada8144858df19",
+      measurementId: "G-QK92HQ7H73"
+    };
+
+    let firebaseConfig = window.__CUSTOM_FIREBASE_CONFIG__ || defaultFirebaseConfig;
+    let app, auth, db, storage;
+    let firebaseReady = false;
+    let authObserverUnsubscribe = null;
+    let profileObserverUnsubscribe = null;
+    let realtimeStartedForUid = null;
+    let authTransitionTimer = null;
+
+    const state = {
+      currentUser: null,
+      profile: null,
+      usersCache: {},
+      contacts: {},
+      chats: [],
+      activeChatId: null,
+      activeMessages: [],
+      messagesUnsub: null,
+      statuses: [],
+      callsHistory: [],
+      activeTab: 'chats',
+      wallpaper: localStorage.getItem('chatzy_wallpaper') || 'default',
+      unsubscribers: [],
+      selectedLookupUser: null,
+      createRoomType: 'group'
+    };
+
+    if (localStorage.getItem('chatzy_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    function getLocalSavedProfile(uid) {
+      try {
+        const raw = localStorage.getItem(`chatzy_profile_${uid}`);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function setLocalSavedProfile(uid, profile) {
+      try {
+        localStorage.setItem(`chatzy_profile_${uid}`, JSON.stringify(profile));
+      } catch (e) {}
+    }
+
+    window.showToast = (message, type = 'info') => {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-[#202c33] text-white border-[#00a884]',
+        success: 'bg-[#008069] text-white border-emerald-300',
+        error: 'bg-red-600 text-white border-red-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-l-4 text-xs sm:text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    };
+
+    function setAuthLoading(isLoading, text = 'Signing you in & loading chats...') {
+      const box = document.getElementById('auth-loading-box');
+      const lbl = document.getElementById('auth-loading-text');
+      const btns = document.getElementById('auth-buttons-group');
+      lbl.textContent = text;
+      box.classList.toggle('hidden', !isLoading);
+      btns.classList.toggle('opacity-60', isLoading);
+      document.getElementById('btn-google-login').disabled = isLoading;
+      document.getElementById('btn-instant-login').disabled = isLoading;
+
+      clearTimeout(authTransitionTimer);
+      if (isLoading) {
+        authTransitionTimer = setTimeout(() => {
+          const activeUser = state.currentUser || auth?.currentUser;
+          if (activeUser && !state.profile) {
+            const cached = getLocalSavedProfile(activeUser.uid);
+            if (cached && cached.username && cached.chatzyNumber) {
+              showAuthenticatedApp(cached, activeUser);
+            } else {
+              showProfileSetupModal(activeUser);
+            }
+          } else if (!activeUser) {
+            setAuthLoading(false);
+          }
+        }, 3500);
+      }
+    }
+
+    function showAuthProblem(msg) {
+      setAuthLoading(false);
+      const el = document.getElementById('auth-status-msg');
+      el.innerHTML = msg;
+      el.classList.remove('hidden');
+    }
+
+    function clearAuthProblem() {
+      document.getElementById('auth-status-msg').classList.add('hidden');
+    }
+
+    function showProfileSetupModal(user) {
+      clearTimeout(authTransitionTimer);
+      setAuthLoading(false);
+      state.currentUser = user;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('profile-setup-modal').classList.remove('hidden');
+      prepareProfileSetup(user);
+    }
+
+    // ALWAYS LAND DIRECTLY ON CHATS PAGE AFTER LOGIN (No repeat setup screen)
+    function showAuthenticatedApp(profile, user) {
+      clearTimeout(authTransitionTimer);
+      setAuthLoading(false);
+      clearAuthProblem();
+      state.currentUser = user;
+      state.profile = profile;
+      state.usersCache[user.uid] = profile;
+      setLocalSavedProfile(user.uid, profile);
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('profile-setup-modal').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      switchTab('chats');
+      syncProfileUI();
+      if (realtimeStartedForUid !== user.uid) {
+        realtimeStartedForUid = user.uid;
+        initializeRealtimeStreams();
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Clickable URLs inside messages
+    function formatMessageWithLinks(rawText) {
+      const escaped = escapeHtml(rawText);
+      const urlRegex = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+      return escaped.replace(urlRegex, (match) => {
+        const href = match.startsWith('http') ? match : `https://${match}`;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-[#027eb5] dark:text-[#53bdeb] underline break-all font-medium">${match}</a>`;
+      });
+    }
+
+    function formatTimeOnly(ts) {
+      if (!ts) return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getDateDayLabel(ts) {
+      const d = ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : new Date());
+      const now = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(now.getDate() - 1);
+      if (d.toDateString() === now.toDateString()) return 'Today';
+      if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+      return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts) return '';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) {
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+
+    function copyTextToClipboard(text, successMsg = "Copied!") {
+      navigator.clipboard?.writeText(text).then(() => showToast(successMsg, "success")).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(successMsg, "success");
+      });
+    }
+
+    function compressImageDataUrl(file, maxDim = 420, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function colRef(name) { return collection(db, name); }
+    function docRef(name, id) { return doc(db, name, id); }
+    function userContactCol(uid) { return collection(db, 'users', uid, 'contacts'); }
+    function userContactDoc(uid, contactUid) { return doc(db, 'users', uid, 'contacts', contactUid); }
+
+    async function initFirebaseInstances(configObj) {
+      if (app) {
+        try { await deleteApp(app); } catch (e) {}
+      }
+      app = initializeApp(configObj);
+      auth = getAuth(app);
+      // Keep user logged in across app restarts
+      await setPersistence(auth, browserLocalPersistence).catch(() => {});
+      db = initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+      });
+      storage = getStorage(app);
+      firebaseReady = true;
+    }
+
+    document.getElementById('btn-open-firebase-config').onclick = () => {
+      document.getElementById('custom-firebase-json').value = JSON.stringify(firebaseConfig, null, 2);
+      document.getElementById('firebase-config-modal').classList.remove('hidden');
+    };
+
+    window.applyCustomFirebaseConfig = async () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('custom-firebase-json').value.trim());
+        window.__CUSTOM_FIREBASE_CONFIG__ = parsed;
+        firebaseConfig = parsed;
+        await initFirebaseInstances(parsed);
+        bindAuthObserver();
+        closeModal('firebase-config-modal');
+        showToast(`Connected to ${parsed.projectId}`, "success");
+      } catch (e) {
+        showToast("Invalid JSON: " + e.message, "error");
+      }
+    };
+
+    document.getElementById('btn-google-login').onclick = async () => {
+      if (!firebaseReady || !auth) return;
+      clearAuthProblem();
+      setAuthLoading(true, "Opening Google Sign-In...");
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await signInWithPopup(auth, provider);
+        await routeSignedInUser(cred.user);
+      } catch (err) {
+        showAuthProblem(`Google Sign-In error: <b>${escapeHtml(err.code || err.message)}</b>`);
+      }
+    };
+
+    document.getElementById('btn-instant-login').onclick = async () => {
+      if (!firebaseReady || !auth) return;
+      clearAuthProblem();
+      setAuthLoading(true, "Opening cloud session...");
+      try {
+        const cred = await signInAnonymously(auth);
+        await routeSignedInUser(cred.user);
+      } catch (err) {
+        showAuthProblem(`Instant Sign-In error: <b>${escapeHtml(err.code || err.message)}</b>`);
+      }
+    };
+
+    window.handleLogout = function () {
+      const uid = state.currentUser?.uid || auth?.currentUser?.uid;
+      if (uid && db) {
+        updateDoc(docRef('users', uid), { online: false, lastSeen: serverTimestamp() }).catch(() => {});
+      }
+      state.unsubscribers.forEach((unsub) => { try { unsub(); } catch (e) {} });
+      state.unsubscribers = [];
+      if (state.messagesUnsub) { try { state.messagesUnsub(); } catch (e) {} }
+      if (profileObserverUnsubscribe) { try { profileObserverUnsubscribe(); } catch (e) {} }
+      profileObserverUnsubscribe = null;
+      realtimeStartedForUid = null;
+      state.activeChatId = null;
+      state.profile = null;
+      state.currentUser = null;
+
+      setAuthLoading(false);
+      clearAuthProblem();
+      document.getElementById('profile-setup-modal').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+
+      if (auth) {
+        signOut(auth).catch(() => {});
+      }
+      showToast("Logged out successfully", "info");
+    };
+
+    function generateCandidate11DigitNumber() {
+      const arr = new Uint32Array(2);
+      crypto.getRandomValues(arr);
+      const nineDigits = String((arr[0] % 900000000) + 100000000);
+      return '03' + nineDigits;
+    }
+
+    let pendingSetupNumber = '';
+    let pendingSetupDpDataUrl = '';
+
+    document.getElementById('setup-dp-input').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      pendingSetupDpDataUrl = await compressImageDataUrl(file, 360, 0.8);
+      document.getElementById('setup-dp-preview').src = pendingSetupDpDataUrl;
+    };
+
+    function prepareProfileSetup(user) {
+      pendingSetupNumber = generateCandidate11DigitNumber();
+      pendingSetupDpDataUrl = user.photoURL || '';
+      document.getElementById('setup-chatzy-number').textContent = pendingSetupNumber;
+      document.getElementById('setup-display-name').value = user.displayName || '';
+      document.getElementById('setup-username').value =
+        (user.displayName || 'user').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) +
+        Math.floor(100 + Math.random() * 899);
+      document.getElementById('setup-dp-preview').src =
+        user.photoURL || 'https://placehold.co/160x160/00a884/ffffff?text=DP';
+    }
+
+    document.getElementById('profile-setup-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-profile-setup');
+      btn.disabled = true;
+      btn.textContent = "Saving profile...";
+
+      const displayName = document.getElementById('setup-display-name').value.trim();
+      const rawUsername = document.getElementById('setup-username').value.trim().toLowerCase().replace(/^@/, '');
+      const about = document.getElementById('setup-about').value.trim() || "Hey there! I am using Chatzy.";
+      const activeAuthUser = state.currentUser || auth?.currentUser;
+
+      if (!activeAuthUser || !displayName || !/^[a-zA-Z0-9_]{3,24}$/.test(rawUsername)) {
+        showToast("Enter valid display name & username (3-24 chars).", "error");
+        btn.disabled = false;
+        btn.textContent = "Save & Start Chatting";
+        return;
+      }
+
+      const uid = activeAuthUser.uid;
+      const assignedNumber = pendingSetupNumber || generateCandidate11DigitNumber();
+      const finalPhotoUrl = pendingSetupDpDataUrl || `https://placehold.co/160x160/00a884/ffffff?text=${encodeURIComponent(displayName[0] || 'C')}`;
+
+      const profilePayload = {
+        uid,
+        displayName,
+        username: rawUsername,
+        chatzyNumber: assignedNumber,
+        profilePicture: finalPhotoUrl,
+        about,
+        online: true,
+        lastSeen: serverTimestamp(),
+        createdAt: serverTimestamp()
+      };
+
+      const localProfile = { ...profilePayload, lastSeen: Date.now(), createdAt: Date.now() };
+      showAuthenticatedApp(localProfile, activeAuthUser);
+      showToast(`Profile saved! @${rawUsername} • ${assignedNumber}`, "success");
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const uRef = docRef('uniqueUsernames', rawUsername);
+          const uSnap = await tx.get(uRef);
+          if (uSnap.exists() && uSnap.data().uid !== uid) {
+            throw new Error(`@${rawUsername} is already taken.`);
+          }
+          tx.set(uRef, { uid, createdAt: serverTimestamp() });
+          tx.set(docRef('uniqueNumbers', assignedNumber), { uid, createdAt: serverTimestamp() });
+          tx.set(docRef('users', uid), profilePayload);
+        });
+      } catch (err) {
+        await setDoc(docRef('users', uid), profilePayload, { merge: true }).catch(() => {});
+        await setDoc(docRef('uniqueUsernames', rawUsername), { uid, createdAt: serverTimestamp() }, { merge: true }).catch(() => {});
+        await setDoc(docRef('uniqueNumbers', assignedNumber), { uid, createdAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Start Chatting";
+      }
+    };
+
+    // Always restore existing profile & number directly into Chats
+    async function routeSignedInUser(user) {
+      if (!user || !db) return;
+      state.currentUser = user;
+      const userRef = docRef('users', user.uid);
+
+      const cached = getLocalSavedProfile(user.uid);
+      if (cached && cached.username && cached.chatzyNumber) {
+        showAuthenticatedApp(cached, user);
+      }
+
+      try {
+        const snap = await Promise.race([
+          getDoc(userRef),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))
+        ]);
+        if (snap.exists() && snap.data()?.username && snap.data()?.chatzyNumber) {
+          const cloudData = { uid: user.uid, ...snap.data() };
+          // Ensure index docs exist for cross-device lookup
+          setDoc(docRef('uniqueUsernames', cloudData.username.toLowerCase()), { uid: user.uid }, { merge: true }).catch(() => {});
+          setDoc(docRef('uniqueNumbers', cloudData.chatzyNumber), { uid: user.uid }, { merge: true }).catch(() => {});
+          showAuthenticatedApp(cloudData, user);
+        } else if (!cached) {
+          showProfileSetupModal(user);
+        }
+      } catch (e) {
+        if (!cached) showProfileSetupModal(user);
+      }
+
+      if (profileObserverUnsubscribe) {
+        try { profileObserverUnsubscribe(); } catch (e) {}
+      }
+      profileObserverUnsubscribe = onSnapshot(userRef, (docSnap) => {
+        if (!state.currentUser || state.currentUser.uid !== user.uid) return;
+        if (docSnap.exists() && docSnap.data()?.username && docSnap.data()?.chatzyNumber) {
+          showAuthenticatedApp({ uid: user.uid, ...docSnap.data() }, user);
+        }
+      });
+    }
+
+    function bindAuthObserver() {
+      if (!auth) return;
+      if (authObserverUnsubscribe) {
+        try { authObserverUnsubscribe(); } catch (e) {}
+      }
+      authObserverUnsubscribe = onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          clearTimeout(authTransitionTimer);
+          setAuthLoading(false);
+          state.currentUser = null;
+          state.profile = null;
+          realtimeStartedForUid = null;
+          document.getElementById('profile-setup-modal').classList.add('hidden');
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+          return;
+        }
+        setAuthLoading(true, "Opening your chats...");
+        await routeSignedInUser(user);
+      });
+    }
+
+    (async () => {
+      try {
+        await initFirebaseInstances(firebaseConfig);
+        bindAuthObserver();
+      } catch (err) {
+        showAuthProblem("Firebase init failed: " + escapeHtml(err.message));
+      }
+    })();
+
+    function syncProfileUI() {
+      if (!state.profile) return;
+      const p = state.profile;
+      const dp = p.profilePicture || 'https://placehold.co/120x120/00a884/ffffff?text=U';
+      document.getElementById('sidebar-header-sub').textContent = `@${p.username} • ${p.chatzyNumber}`;
+      document.getElementById('my-status-avatar').src = dp;
+      document.getElementById('settings-profile-dp').src = dp;
+      document.getElementById('settings-display-name').textContent = p.displayName || 'Chatzy User';
+      document.getElementById('settings-username-number').textContent = `@${p.username} • ${p.chatzyNumber}`;
+      document.getElementById('settings-about-text').textContent = p.about || 'Hey there! I am using Chatzy.';
+      document.getElementById('new-chat-self-dp').src = dp;
+      document.getElementById('new-chat-self-label').textContent = `@${p.username} (You)`;
+      applyWallpaperClass();
+    }
+
+    function initializeRealtimeStreams() {
+      if (!state.currentUser || !db) return;
+      const uid = state.currentUser.uid;
+      updateDoc(docRef('users', uid), { online: true, lastSeen: serverTimestamp() }).catch(() => {});
+
+      const unsubUsers = onSnapshot(colRef('users'), (snap) => {
+        const freshCache = {};
+        snap.forEach((d) => {
+          const data = d.data();
+          const uId = data.uid || d.id;
+          freshCache[uId] = { uid: uId, ...data };
+        });
+        state.usersCache = freshCache;
+        renderChatsList();
+        liveSearchUsersAndContacts();
+        if (state.activeChatId) updateActiveChatHeader();
+      });
+      state.unsubscribers.push(unsubUsers);
+
+      const unsubContacts = onSnapshot(userContactCol(uid), (snap) => {
+        const map = {};
+        snap.forEach((d) => { map[d.id] = d.data(); });
+        state.contacts = map;
+        renderChatsList();
+        liveSearchUsersAndContacts();
+      });
+      state.unsubscribers.push(unsubContacts);
+
+      const unsubChats = onSnapshot(colRef('chats'), (snap) => {
+        const list = [];
+        snap.forEach((d) => {
+          const data = { id: d.id, ...d.data() };
+          if (Array.isArray(data.participants) && data.participants.includes(uid)) {
+            if (!data.deletedFor || !data.deletedFor.includes(uid)) {
+              list.push(data);
+            }
+          }
+        });
+        list.sort((a, b) => (b.updatedAt?.toMillis?.() || 0) - (a.updatedAt?.toMillis?.() || 0));
+        state.chats = list;
+        renderChatsList();
+        if (state.activeChatId) updateActiveChatHeader();
+      });
+      state.unsubscribers.push(unsubChats);
+
+      const unsubStatuses = onSnapshot(colRef('statuses'), (snap) => {
+        const now = Date.now();
+        const valid = [];
+        snap.forEach((d) => {
+          const s = { id: d.id, ...d.data() };
+          const exp = s.expiresAt?.toMillis ? s.expiresAt.toMillis() : s.expiresAt;
+          if (!exp || exp > now) valid.push(s);
+        });
+        state.statuses = valid;
+        renderStatusesTab();
+      });
+      state.unsubscribers.push(unsubStatuses);
+
+      const unsubCalls = onSnapshot(colRef('calls'), (snap) => {
+        const logs = [];
+        snap.forEach((d) => {
+          const c = { id: d.id, ...d.data() };
+          if (c.callerId === uid || c.receiverId === uid) logs.push(c);
+        });
+        state.callsHistory = logs;
+        renderCallsHistory();
+      });
+      state.unsubscribers.push(unsubCalls);
+    }
+
+    function getResolvedUserName(targetUid) {
+      if (!targetUid) return 'Unknown';
+      if (targetUid === state.currentUser?.uid) return `${state.profile?.displayName || 'You'} (You)`;
+      if (state.contacts[targetUid]?.savedName) return state.contacts[targetUid].savedName;
+      return state.usersCache[targetUid]?.displayName || state.usersCache[targetUid]?.username || 'Chatzy User';
+    }
+
+    function getResolvedUserAvatar(targetUid) {
+      const u = state.usersCache[targetUid];
+      return u?.profilePicture || `https://placehold.co/100x100/00a884/ffffff?text=${encodeURIComponent((u?.displayName || 'U')[0])}`;
+    }
+
+    // TOP TABS SWITCHING (Mobile & Desktop)
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    window.switchTab = (tabName) => {
+      state.activeTab = tabName;
+      ['chats', 'updates', 'calls', 'settings'].forEach((t) => {
+        document.getElementById(`tab-content-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.getElementById('sidebar-search-wrapper').classList.toggle('hidden', tabName === 'settings');
+
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle('border-white', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-transparent', !active);
+      });
+    };
+
+    const searchInput = document.getElementById('sidebar-search-input');
+    const searchClear = document.getElementById('sidebar-search-clear');
+    searchInput.addEventListener('input', () => {
+      searchClear.classList.toggle('hidden', !searchInput.value);
+      renderChatsList();
+    });
+    searchClear.onclick = () => {
+      searchInput.value = '';
+      searchClear.classList.add('hidden');
+      renderChatsList();
+    };
+
+    function renderChatsList() {
+      const container = document.getElementById('chats-list-container');
+      const term = searchInput.value.trim().toLowerCase().replace(/\s+/g, '');
+      const uid = state.currentUser?.uid;
+      let totalUnread = 0;
+
+      const filtered = state.chats.filter((chat) => {
+        if (!term) return true;
+        if (chat.isGroup) return (chat.groupName || '').toLowerCase().includes(term);
+        const peerUid = chat.participants.find((p) => p !== uid) || uid;
+        const peer = state.usersCache[peerUid] || {};
+        return (
+          getResolvedUserName(peerUid).toLowerCase().replace(/\s+/g, '').includes(term) ||
+          (peer.username || '').toLowerCase().includes(term.replace(/^@/, '')) ||
+          (peer.chatzyNumber || '').replace(/\s+/g, '').includes(term) ||
+          (chat.lastMessage || '').toLowerCase().includes(term)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#00a884]/10 text-[#00a884] flex items-center justify-center text-2xl">💬</div>
+            <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">No conversations yet</p>
+            <p class="text-xs text-gray-400">Tap the + button to search @username, 11-digit number, or message yourself.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map((chat) => {
+          const isGroup = Boolean(chat.isGroup);
+          const isCommunity = chat.roomType === 'community';
+          const peerUid = isGroup ? null : (chat.participants.find((p) => p !== uid) || uid);
+          const title = isGroup ? (chat.groupName || 'Group') : getResolvedUserName(peerUid);
+          const avatar = isGroup ? (chat.groupPhoto || 'https://placehold.co/100x100/008069/ffffff?text=G') : getResolvedUserAvatar(peerUid);
+          const unread = chat.unreadCount?.[uid] || 0;
+          totalUnread += unread;
+          const badge = isCommunity
+            ? '<span class="ml-1.5 px-1.5 py-0.2 rounded bg-teal-500/15 text-[#008069] dark:text-[#00a884] text-[10px]">Community</span>'
+            : (isGroup ? '<span class="ml-1.5 px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 text-[10px]">Group</span>' : '');
+
+          return `
+            <div onclick="openChat('${chat.id}')" class="px-4 py-3 flex items-center gap-3.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-[#202c33] transition-colors">
+              <img src="${avatar}" class="w-12 h-12 rounded-full object-cover flex-shrink-0 border border-gray-100 dark:border-gray-800" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-semibold text-sm text-gray-900 dark:text-white truncate">${escapeHtml(title)}${badge}</h4>
+                  <span class="text-[11px] text-gray-400 flex-shrink-0">${formatRelativeDate(chat.updatedAt)}</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">${escapeHtml(chat.lastMessage || 'Start chatting...')}</p>
+              </div>
+              ${unread > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[#00a884] text-white text-[10px] font-bold">${unread}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const topBadge = document.getElementById('badge-unread-top');
+      if (totalUnread > 0) {
+        topBadge.textContent = totalUnread;
+        topBadge.classList.remove('hidden');
+      } else {
+        topBadge.classList.add('hidden');
+      }
+    }
+
+    // MULTI-DEVICE USER SEARCH (@username & 11-digit number)
+    window.openNewChatDrawer = async () => {
+      document.getElementById('new-chat-modal').classList.remove('hidden');
+      document.getElementById('contact-lookup-input').focus();
+      await forceCloudUserLookup();
+    };
+
+    window.forceCloudUserLookup = async () => {
+      if (!db) return;
+      const raw = (document.getElementById('contact-lookup-input').value || '').trim();
+      const cleaned = raw.replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+
+      try {
+        // 1. Fetch all users
+        const snap = await getDocs(colRef('users'));
+        snap.forEach((d) => {
+          const data = d.data();
+          const uId = data.uid || d.id;
+          state.usersCache[uId] = { uid: uId, ...data };
+        });
+
+        // 2. Direct lookup in uniqueUsernames & uniqueNumbers + where queries
+        if (cleaned) {
+          const [uByName, uByNum, idxName, idxNum] = await Promise.all([
+            getDocs(query(colRef('users'), where('username', '==', cleaned))).catch(() => ({ forEach: () => {} })),
+            getDocs(query(colRef('users'), where('chatzyNumber', '==', cleaned))).catch(() => ({ forEach: () => {} })),
+            getDoc(docRef('uniqueUsernames', cleaned)).catch(() => ({ exists: () => false })),
+            getDoc(docRef('uniqueNumbers', cleaned)).catch(() => ({ exists: () => false }))
+          ]);
+
+          uByName.forEach((d) => { state.usersCache[d.id] = { uid: d.id, ...d.data() }; });
+          uByNum.forEach((d) => { state.usersCache[d.id] = { uid: d.id, ...d.data() }; });
+
+          if (idxName.exists() && idxName.data().uid) {
+            const uSnap = await getDoc(docRef('users', idxName.data().uid)).catch(() => null);
+            if (uSnap?.exists()) state.usersCache[uSnap.id] = { uid: uSnap.id, ...uSnap.data() };
+          }
+          if (idxNum.exists() && idxNum.data().uid) {
+            const uSnap = await getDoc(docRef('users', idxNum.data().uid)).catch(() => null);
+            if (uSnap?.exists()) state.usersCache[uSnap.id] = { uid: uSnap.id, ...uSnap.data() };
+          }
+        }
+      } catch (e) {
+        console.warn("User lookup warning:", e.message);
+      }
+      liveSearchUsersAndContacts();
+    };
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.toggleDialpadPanel = () => {
+      document.getElementById('dialpad-panel').classList.toggle('hidden');
+    };
+
+    window.appendDialDigit = (digit) => {
+      const inp = document.getElementById('contact-lookup-input');
+      inp.value += digit;
+      liveSearchUsersAndContacts();
+    };
+
+    window.backspaceDialDigit = () => {
+      const inp = document.getElementById('contact-lookup-input');
+      inp.value = inp.value.slice(0, -1);
+      liveSearchUsersAndContacts();
+    };
+
+    window.focusAddContactBox = () => {
+      document.getElementById('save-contact-box').classList.remove('hidden');
+      document.getElementById('save-contact-target-info').textContent =
+        "Search a @username or 11-digit number above, or pick a user below to save:";
+      document.getElementById('contact-lookup-input').focus();
+    };
+
+    window.liveSearchUsersAndContacts = () => {
+      const raw = (document.getElementById('contact-lookup-input').value || '').trim();
+      const q = raw.replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+      const uid = state.currentUser?.uid;
+      const resultsEl = document.getElementById('new-chat-users-results');
+      if (!resultsEl) return;
+
+      const allUsers = Object.values(state.usersCache).filter((u) => u && u.uid && u.uid !== uid);
+      document.getElementById('new-chat-count-label').textContent =
+        `${allUsers.length} user(s) on Chatzy • Search @username or number`;
+
+      const matches = allUsers.filter((u) => {
+        if (!q) return true;
+        const uname = String(u.username || '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+        const num = String(u.chatzyNumber || '').replace(/\s+/g, '').toLowerCase();
+        const dname = String(u.displayName || '').replace(/\s+/g, '').toLowerCase();
+        const saved = String(state.contacts[u.uid]?.savedName || '').replace(/\s+/g, '').toLowerCase();
+        return uname.includes(q) || num.includes(q) || dname.includes(q) || saved.includes(q);
+      });
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `
+          <div class="p-6 text-center text-xs text-gray-400 space-y-2">
+            <p>No user matched "<b>${escapeHtml(raw)}</b>".</p>
+            <p class="text-[11px]">Tap <b>Search</b> to refresh from cloud, and ensure Firestore Rules allow <code>read</code> on <code>/users</code>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      state.selectedLookupUser = matches[0];
+      if (q) {
+        document.getElementById('save-contact-box').classList.remove('hidden');
+        document.getElementById('save-contact-target-info').textContent =
+          `Found: ${matches[0].displayName} (@${matches[0].username || ''} • ${matches[0].chatzyNumber || ''})`;
+      }
+
+      resultsEl.innerHTML = matches.map((u) => {
+        const displayTitle = state.contacts[u.uid]?.savedName || u.displayName || u.username || 'Chatzy User';
+        const isSaved = Boolean(state.contacts[u.uid]);
+        return `
+          <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-gray-50 dark:hover:bg-[#182229]">
+            <div onclick="startDirectChatWithUser('${u.uid}'); closeModal('new-chat-modal')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+              <img src="${escapeHtml(u.profilePicture || 'https://placehold.co/100x100/00a884/ffffff?text=U')}" class="w-11 h-11 rounded-full object-cover flex-shrink-0" />
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate">${escapeHtml(displayTitle)}</p>
+                <p class="text-xs text-[#00a884] font-mono truncate">@${escapeHtml(u.username || 'user')} • ${escapeHtml(u.chatzyNumber || '')}</p>
+              </div>
+            </div>
+            <button type="button" onclick="quickSaveContact('${u.uid}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${isSaved ? 'bg-gray-100 dark:bg-[#2a3942] text-gray-500' : 'bg-[#00a884]/15 text-[#008069] dark:text-[#00a884]'}">
+              ${isSaved ? 'Saved ✓' : '+ Contact'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.quickSaveContact = async (targetUid) => {
+      const target = state.usersCache[targetUid];
+      if (!target || !state.currentUser) return;
+      const customInput = document.getElementById('lookup-custom-saved-name').value.trim();
+      const savedName = customInput || target.displayName || target.username || 'Chatzy User';
+      await setDoc(userContactDoc(state.currentUser.uid, targetUid), {
+        ownerUid: state.currentUser.uid,
+        contactUid: targetUid,
+        savedName,
+        createdAt: serverTimestamp()
+      });
+      showToast(`Saved ${savedName} to contacts!`, "success");
+      liveSearchUsersAndContacts();
+    };
+
+    window.saveLookedUpContact = async () => {
+      if (!state.selectedLookupUser) {
+        showToast("Search and select a user first.", "error");
+        return;
+      }
+      await quickSaveContact(state.selectedLookupUser.uid);
+    };
+
+    // MESSAGE YOURSELF
+    window.openSelfChat = async () => {
+      const uid = state.currentUser?.uid;
+      if (!uid) return;
+      const chatId = `${uid}_${uid}`;
+      const chatRef = docRef('chats', chatId);
+      const snap = await getDoc(chatRef);
+      if (!snap.exists()) {
+        await setDoc(chatRef, {
+          chatId,
+          isGroup: false,
+          isSelfChat: true,
+          participants: [uid],
+          lastMessage: 'Message yourself',
+          updatedAt: serverTimestamp(),
+          unreadCount: { [uid]: 0 }
+        });
+      }
+      closeModal('new-chat-modal');
+      openChat(chatId);
+    };
+
+    window.startDirectChatWithUser = async (peerUid) => {
+      const uid = state.currentUser?.uid;
+      if (!uid || !peerUid) return;
+      if (peerUid === uid) {
+        openSelfChat();
+        return;
+      }
+      const existing = state.chats.find(
+        (c) => !c.isGroup && c.participants.length === 2 && c.participants.includes(uid) && c.participants.includes(peerUid)
+      );
+      if (existing) {
+        openChat(existing.id);
+        return;
+      }
+      const chatId = [uid, peerUid].sort().join('_');
+      const chatRef = docRef('chats', chatId);
+      await setDoc(chatRef, {
+        chatId,
+        isGroup: false,
+        participants: [uid, peerUid],
+        lastMessage: '',
+        updatedAt: serverTimestamp(),
+        unreadCount: { [uid]: 0, [peerUid]: 0 }
+      }, { merge: true });
+      openChat(chatId);
+    };
+
+    window.openChat = async (chatId) => {
+      state.activeChatId = chatId;
+      document.getElementById('empty-chat-placeholder').classList.add('hidden');
+      document.getElementById('active-chat-container').classList.remove('hidden');
+
+      const mainPane = document.getElementById('main-workspace');
+      mainPane.classList.remove('hidden');
+      mainPane.classList.add('flex', 'fixed', 'inset-0', 'z-40', 'md:static', 'md:z-auto');
+
+      updateActiveChatHeader();
+      const uid = state.currentUser.uid;
+      updateDoc(docRef('chats', chatId), { [`unreadCount.${uid}`]: 0 }).catch(() => {});
+
+      if (state.messagesUnsub) state.messagesUnsub();
+      const q = query(colRef('messages'), where('chatId', '==', chatId));
+      state.messagesUnsub = onSnapshot(q, (snap) => {
+        const msgs = [];
+        snap.forEach((d) => msgs.push({ id: d.id, ...d.data() }));
+        msgs.sort((a, b) => (a.timestamp?.toMillis?.() || Date.now()) - (b.timestamp?.toMillis?.() || Date.now()));
+        state.activeMessages = msgs;
+        renderMessagesFeed();
+      });
+    };
+
+    window.closeMobileChat = () => {
+      state.activeChatId = null;
+      if (state.messagesUnsub) state.messagesUnsub();
+      const mainPane = document.getElementById('main-workspace');
+      mainPane.classList.add('hidden');
+      mainPane.classList.remove('flex', 'fixed', 'inset-0', 'z-40');
+    };
+
+    function updateActiveChatHeader() {
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+      if (!chat) return;
+      const uid = state.currentUser.uid;
+      const badgeEl = document.getElementById('chat-header-type-badge');
+      const composerBar = document.getElementById('chat-composer-bar');
+      const adminNotice = document.getElementById('admin-only-notice');
+
+      if (chat.isGroup) {
+        const isComm = chat.roomType === 'community';
+        document.getElementById('chat-header-name').textContent = chat.groupName || (isComm ? 'Community' : 'Group');
+        document.getElementById('chat-header-dp').src = chat.groupPhoto || 'https://placehold.co/100x100/008069/ffffff?text=G';
+        badgeEl.textContent = isComm ? 'Community' : 'Group';
+        badgeEl.classList.remove('hidden');
+        document.getElementById('chat-header-status').textContent =
+          chat.groupDescription ? chat.groupDescription : `${chat.participants.length} members • Tap for settings`;
+
+        const isAdmin = (chat.admins || []).includes(uid);
+        const onlyAdmins = chat.sendPermission === 'admins';
+        if (onlyAdmins && !isAdmin) {
+          composerBar.classList.add('hidden');
+          adminNotice.classList.remove('hidden');
+        } else {
+          composerBar.classList.remove('hidden');
+          adminNotice.classList.add('hidden');
+        }
+      } else {
+        badgeEl.classList.add('hidden');
+        composerBar.classList.remove('hidden');
+        adminNotice.classList.add('hidden');
+        const peerUid = chat.participants.find((p) => p !== uid) || uid;
+        document.getElementById('chat-header-name').textContent = getResolvedUserName(peerUid);
+        document.getElementById('chat-header-dp').src = getResolvedUserAvatar(peerUid);
+        const u = state.usersCache[peerUid];
+        document.getElementById('chat-header-status').textContent =
+          peerUid === uid ? 'Message yourself' : (u?.online ? 'online' : `@${u?.username || ''} • ${u?.chatzyNumber || ''}`);
+      }
+    }
+
+    window.sendTextMessage = async () => {
+      const inp = document.getElementById('message-input');
+      const text = inp.value.trim();
+      if (!text || !state.activeChatId || !state.currentUser) return;
+      inp.value = '';
+      const uid = state.currentUser.uid;
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+
+      await addDoc(colRef('messages'), {
+        chatId: state.activeChatId,
+        senderId: uid,
+        messageType: 'text',
+        content: text,
+        timestamp: serverTimestamp(),
+        deliveryStatus: 'delivered'
+      });
+
+      const updates = { lastMessage: text, updatedAt: serverTimestamp() };
+      (chat?.participants || []).forEach((p) => {
+        if (p !== uid) updates[`unreadCount.${p}`] = increment(1);
+      });
+      await updateDoc(docRef('chats', state.activeChatId), updates);
+    };
+
+    document.getElementById('message-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendTextMessage();
+      }
+    });
+
+    // Send Photos & Videos in Chat
+    document.getElementById('chat-media-input').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file || !state.activeChatId || !state.currentUser) return;
+      const isVideo = file.type.startsWith('video/');
+      const uid = state.currentUser.uid;
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+
+      try {
+        let mediaUrl = '';
+        if (!isVideo) {
+          mediaUrl = await compressImageDataUrl(file, 720, 0.8);
+        } else {
+          if (file.size > 15 * 1024 * 1024) {
+            showToast("Video must be under 15MB", "error");
+            return;
+          }
+          const sRef = ref(storage, `chats/${state.activeChatId}/${Date.now()}_${file.name}`);
+          await uploadBytes(sRef, file);
+          mediaUrl = await getDownloadURL(sRef);
+        }
+
+        await addDoc(colRef('messages'), {
+          chatId: state.activeChatId,
+          senderId: uid,
+          messageType: isVideo ? 'video' : 'image',
+          content: '',
+          mediaUrl,
+          fileName: file.name,
+          timestamp: serverTimestamp(),
+          deliveryStatus: 'delivered'
+        });
+
+        const label = isVideo ? '🎬 Video' : '📷 Photo';
+        const updates = { lastMessage: label, updatedAt: serverTimestamp() };
+        (chat?.participants || []).forEach((p) => {
+          if (p !== uid) updates[`unreadCount.${p}`] = increment(1);
+        });
+        await updateDoc(docRef('chats', state.activeChatId), updates);
+      } catch (err) {
+        showToast("Media error: " + err.message, "error");
+      }
+      e.target.value = '';
+    };
+
+    // Render Messages with WhatsApp-style Date Banners, Exact Timestamps, Clickable Links & Media
+    function renderMessagesFeed() {
+      const feed = document.getElementById('messages-feed');
+      const uid = state.currentUser?.uid;
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+      const isGroup = Boolean(chat?.isGroup);
+      let lastDay = '';
+
+      feed.innerHTML = state.activeMessages.map((m) => {
+        const isMine = m.senderId === uid;
+        const dayLabel = getDateDayLabel(m.timestamp);
+        const dayDivider = dayLabel !== lastDay
+          ? `<div class="flex justify-center my-2"><span class="px-3 py-1 rounded-full bg-white/90 dark:bg-[#202c33] text-[11px] font-semibold text-gray-500 dark:text-gray-300 shadow-2xs">${dayLabel}</span></div>`
+          : '';
+        lastDay = dayLabel;
+
+        let bodyHtml = '';
+        if (m.messageType === 'image' && m.mediaUrl) {
+          bodyHtml = `<img src="${m.mediaUrl}" class="max-h-64 rounded-xl object-contain mb-1" />`;
+        } else if (m.messageType === 'video' && m.mediaUrl) {
+          bodyHtml = `<video src="${m.mediaUrl}" controls class="max-h-64 rounded-xl mb-1"></video>`;
+        } else {
+          bodyHtml = `<p class="text-sm whitespace-pre-wrap break-words">${formatMessageWithLinks(m.content || '')}</p>`;
+        }
+
+        return `
+          ${dayDivider}
+          <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] sm:max-w-[68%] px-3.5 py-2 ${isMine ? 'bg-[#d9fdd3] dark:bg-[#005c4b] bubble-out' : 'bg-white dark:bg-[#202c33] bubble-in'}">
+              ${isGroup && !isMine ? `<p class="text-[11px] font-bold text-[#00a884] mb-0.5">${escapeHtml(getResolvedUserName(m.senderId))}</p>` : ''}
+              ${bodyHtml}
+              <div class="flex items-center justify-end gap-1 mt-1">
+                <span class="text-[10px] text-gray-500 dark:text-gray-300/80">${formatTimeOnly(m.timestamp)}</span>
+                ${isMine ? '<span class="text-[#53bdeb] font-bold text-[11px]">✓✓</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    // Separate Group & Community Creation
+    let newRoomDpDataUrl = '';
+    document.getElementById('new-group-dp-input').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      newRoomDpDataUrl = await compressImageDataUrl(file, 360, 0.8);
+      const prev = document.getElementById('new-group-dp-preview');
+      prev.src = newRoomDpDataUrl;
+      prev.classList.remove('hidden');
+      document.getElementById('new-group-dp-placeholder').classList.add('hidden');
+    };
+
+    window.openCreateGroupModal = (roomType = 'group') => {
+      state.createRoomType = roomType;
+      newRoomDpDataUrl = '';
+      document.getElementById('create-group-modal-title').textContent =
+        roomType === 'community' ? 'New Community' : 'New Group';
+      document.getElementById('new-group-name').value = '';
+      document.getElementById('new-group-desc').value = '';
+      document.getElementById('new-group-send-perm').value = roomType === 'community' ? 'admins' : 'everyone';
+      document.getElementById('new-group-dp-preview').classList.add('hidden');
+      document.getElementById('new-group-dp-placeholder').classList.remove('hidden');
+
+      const list = document.getElementById('group-members-checklist');
+      const users = Object.values(state.usersCache).filter((u) => u.uid !== state.currentUser?.uid);
+      list.innerHTML = users.map((u) => `
+        <label class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 dark:hover:bg-[#111b21] cursor-pointer">
+          <input type="checkbox" value="${u.uid}" class="group-member-checkbox accent-[#00a884]" />
+          <span class="text-sm font-medium">${escapeHtml(u.displayName || u.username)}</span>
+        </label>
+      `).join('') || `<p class="text-xs text-gray-400">No other users found yet.</p>`;
+      document.getElementById('create-group-modal').classList.remove('hidden');
+    };
+
+    window.createNewGroup = async () => {
+      const name = document.getElementById('new-group-name').value.trim();
+      if (!name) return;
+      const desc = document.getElementById('new-group-desc').value.trim();
+      const sendPerm = document.getElementById('new-group-send-perm').value;
+      const selected = Array.from(document.querySelectorAll('.group-member-checkbox:checked')).map((c) => c.value);
+      const uid = state.currentUser.uid;
+      const isComm = state.createRoomType === 'community';
+
+      const refDoc = await addDoc(colRef('chats'), {
+        isGroup: true,
+        roomType: state.createRoomType,
+        groupName: name,
+        groupDescription: desc,
+        groupPhoto: newRoomDpDataUrl || `https://placehold.co/120x120/${isComm ? '008069' : '00a884'}/ffffff?text=${encodeURIComponent(name[0])}`,
+        participants: Array.from(new Set([uid, ...selected])),
+        admins: [uid],
+        sendPermission: sendPerm,
+        lastMessage: `Created ${isComm ? 'community' : 'group'} "${name}"`,
+        updatedAt: serverTimestamp(),
+        unreadCount: {}
+      });
+      closeModal('create-group-modal');
+      openChat(refDoc.id);
+    };
+
+    // Group / Community Admin Settings + Shared Media + Contact Info
+    window.openActiveChatInfo = () => {
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+      if (!chat) return;
+      const uid = state.currentUser.uid;
+      const mediaItems = state.activeMessages.filter((m) => m.messageType === 'image' || m.messageType === 'video');
+      const mediaGridHtml = mediaItems.length > 0
+        ? `<div class="grid grid-cols-3 gap-1.5 mt-2">${mediaItems.map((m) => m.messageType === 'image'
+            ? `<img src="${m.mediaUrl}" class="w-full h-20 object-cover rounded-lg" />`
+            : `<video src="${m.mediaUrl}" class="w-full h-20 object-cover rounded-lg"></video>`).join('')}</div>`
+        : `<p class="text-xs text-gray-400 mt-1">No photos or videos shared yet.</p>`;
+
+      if (chat.isGroup) {
+        const isAdmin = (chat.admins || []).includes(uid);
+        const membersHtml = (chat.participants || []).map((mUid) => {
+          const mIsAdmin = (chat.admins || []).includes(mUid);
+          return `
+            <div class="flex items-center justify-between py-2">
+              <div class="flex items-center gap-2.5">
+                <img src="${getResolvedUserAvatar(mUid)}" class="w-8 h-8 rounded-full object-cover" />
+                <div>
+                  <p class="text-xs font-semibold">${escapeHtml(getResolvedUserName(mUid))}</p>
+                  ${mIsAdmin ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-[#00a884]/15 text-[#00a884] font-semibold">Admin</span>' : ''}
+                </div>
+              </div>
+              ${isAdmin && mUid !== uid ? `
+                <button onclick="toggleGroupAdminRole('${chat.id}', '${mUid}', ${mIsAdmin})" class="px-2 py-1 rounded bg-gray-100 dark:bg-[#111b21] text-[10px] font-semibold cursor-pointer">
+                  ${mIsAdmin ? 'Dismiss Admin' : 'Make Admin'}
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('info-modal-content').innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base">${chat.roomType === 'community' ? 'Community Settings' : 'Group Settings'}</h3>
+              <button onclick="closeModal('info-modal')" class="cursor-pointer">✕</button>
+            </div>
+            <div class="flex flex-col items-center text-center">
+              <img id="group-info-dp-img" src="${chat.groupPhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#00a884]" />
+              ${isAdmin ? `
+                <input type="file" id="change-group-dp-input" accept="image/*" class="hidden" onchange="updateGroupPhotoFile('${chat.id}', this)" />
+                <button onclick="document.getElementById('change-group-dp-input').click()" class="mt-2 px-3 py-1 rounded-full bg-[#00a884]/15 text-[#008069] dark:text-[#00a884] text-xs font-semibold cursor-pointer">
+                  Change DP
+                </button>
+              ` : ''}
+            </div>
+            ${isAdmin ? `
+              <div class="space-y-2.5 p-3.5 rounded-2xl bg-gray-50 dark:bg-[#111b21]">
+                <div>
+                  <label class="text-[11px] font-semibold text-gray-400">Name</label>
+                  <input id="edit-grp-name" value="${escapeHtml(chat.groupName || '')}" class="w-full mt-1 px-3 py-2 rounded-xl bg-white dark:bg-[#202c33] border border-gray-200 dark:border-[#2a3942] text-sm" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-gray-400">Description</label>
+                  <textarea id="edit-grp-desc" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-white dark:bg-[#202c33] border border-gray-200 dark:border-[#2a3942] text-xs">${escapeHtml(chat.groupDescription || '')}</textarea>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs font-semibold">Send Messages:</span>
+                  <select id="edit-grp-perm" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#202c33] border border-gray-200 dark:border-[#2a3942] text-xs font-semibold">
+                    <option value="everyone" ${chat.sendPermission !== 'admins' ? 'selected' : ''}>Everyone</option>
+                    <option value="admins" ${chat.sendPermission === 'admins' ? 'selected' : ''}>Only Admins</option>
+                  </select>
+                </div>
+                <button onclick="saveGroupAdminSettings('${chat.id}')" class="w-full py-2 rounded-xl bg-[#00a884] text-white text-xs font-semibold cursor-pointer">
+                  Save Settings
+                </button>
+              </div>
+            ` : `
+              <div class="p-3 rounded-2xl bg-gray-50 dark:bg-[#111b21] text-center">
+                <h4 class="font-bold">${escapeHtml(chat.groupName)}</h4>
+                <p class="text-xs text-gray-500 mt-1">${escapeHtml(chat.groupDescription || 'No description')}</p>
+              </div>
+            `}
+            <div>
+              <p class="text-xs font-semibold uppercase text-gray-400">Media (${mediaItems.length})</p>
+              ${mediaGridHtml}
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase text-gray-400 mb-1">Members (${chat.participants.length})</p>
+              <div class="divide-y divide-gray-100 dark:divide-[#2a3942]">${membersHtml}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const peerUid = chat.participants.find((p) => p !== uid) || uid;
+        const u = state.usersCache[peerUid] || {};
+        document.getElementById('info-modal-content').innerHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-end"><button onclick="closeModal('info-modal')" class="cursor-pointer">✕</button></div>
+            <div class="text-center">
+              <img src="${getResolvedUserAvatar(peerUid)}" class="w-20 h-20 rounded-full mx-auto object-cover border-2 border-[#00a884]" />
+              <h3 class="text-lg font-bold mt-2">${escapeHtml(getResolvedUserName(peerUid))}</h3>
+              <p class="text-xs text-[#00a884] font-mono">@${escapeHtml(u.username || '')} • ${escapeHtml(u.chatzyNumber || '')}</p>
+              <p class="text-xs text-gray-500 mt-1">${escapeHtml(u.about || '')}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase text-gray-400">Media (${mediaItems.length})</p>
+              ${mediaGridHtml}
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('info-modal').classList.remove('hidden');
+    };
+
+    window.updateGroupPhotoFile = async (chatId, inputEl) => {
+      const file = inputEl.files[0];
+      if (!file) return;
+      const newDp = await compressImageDataUrl(file, 360, 0.8);
+      await updateDoc(docRef('chats', chatId), { groupPhoto: newDp });
+      document.getElementById('group-info-dp-img').src = newDp;
+      showToast("DP updated!", "success");
+    };
+
+    window.saveGroupAdminSettings = async (chatId) => {
+      const newName = document.getElementById('edit-grp-name').value.trim();
+      const newDesc = document.getElementById('edit-grp-desc').value.trim();
+      const newPerm = document.getElementById('edit-grp-perm').value;
+      if (!newName) return;
+      await updateDoc(docRef('chats', chatId), {
+        groupName: newName,
+        groupDescription: newDesc,
+        sendPermission: newPerm
+      });
+      closeModal('info-modal');
+      showToast("Settings saved!", "success");
+    };
+
+    window.toggleGroupAdminRole = async (chatId, targetUid, currentlyAdmin) => {
+      await updateDoc(docRef('chats', chatId), {
+        admins: currentlyAdmin ? arrayRemove(targetUid) : arrayUnion(targetUid)
+      });
+      openActiveChatInfo();
+      showToast(currentlyAdmin ? "Admin removed" : "Made Admin", "success");
+    };
+
+    // Edit My Profile & DP from Settings
+    let editedMyDpDataUrl = '';
+    document.getElementById('edit-dp-input').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      editedMyDpDataUrl = await compressImageDataUrl(file, 360, 0.82);
+      document.getElementById('edit-dp-preview').src = editedMyDpDataUrl;
+    };
+
+    window.openEditProfileModal = () => {
+      if (!state.profile) return;
+      editedMyDpDataUrl = state.profile.profilePicture || '';
+      document.getElementById('edit-dp-preview').src = editedMyDpDataUrl || 'https://placehold.co/120x120/00a884/ffffff?text=U';
+      document.getElementById('edit-display-name').value = state.profile.displayName || '';
+      document.getElementById('edit-about').value = state.profile.about || '';
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    };
+
+    window.saveEditedProfile = async () => {
+      const displayName = document.getElementById('edit-display-name').value.trim();
+      const about = document.getElementById('edit-about').value.trim();
+      if (!displayName || !state.currentUser) return;
+
+      const updated = {
+        ...state.profile,
+        displayName,
+        about,
+        profilePicture: editedMyDpDataUrl || state.profile.profilePicture
+      };
+      state.profile = updated;
+      state.usersCache[state.currentUser.uid] = updated;
+      setLocalSavedProfile(state.currentUser.uid, updated);
+      syncProfileUI();
+
+      await updateDoc(docRef('users', state.currentUser.uid), {
+        displayName,
+        about,
+        profilePicture: updated.profilePicture
+      }).catch(() => {});
+
+      closeModal('edit-profile-modal');
+      showToast("Profile & DP updated!", "success");
+    };
+
+    window.openCreateStatusModal = () => {
+      document.getElementById('status-text-input').value = '';
+      document.getElementById('create-status-modal').classList.remove('hidden');
+    };
+
+    window.publishStatusUpdate = async () => {
+      const text = document.getElementById('status-text-input').value.trim();
+      if (!text) return;
+      await addDoc(colRef('statuses'), {
+        userId: state.currentUser.uid,
+        mediaType: 'text',
+        content: text,
+        createdAt: serverTimestamp(),
+        expiresAt: Date.now() + 86400000
+      });
+      closeModal('create-status-modal');
+      showToast("Status posted!", "success");
+    };
+
+    function renderStatusesTab() {
+      const el = document.getElementById('contacts-statuses-list');
+      if (!el) return;
+      el.innerHTML = state.statuses.map((s) => `
+        <div class="p-3 rounded-2xl bg-gray-50 dark:bg-[#202c33]">
+          <p class="text-xs font-bold text-[#00a884]">${escapeHtml(getResolvedUserName(s.userId))}</p>
+          <p class="text-sm mt-1">${escapeHtml(s.content)}</p>
+        </div>
+      `).join('') || `<p class="text-xs text-gray-400">No recent updates.</p>`;
+    }
+
+    window.initiateCall = async (type) => {
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+      const peerUid = chat?.participants?.find((p) => p !== state.currentUser?.uid) || state.currentUser?.uid;
+      document.getElementById('call-peer-name').textContent = getResolvedUserName(peerUid);
+      document.getElementById('call-peer-dp').src = getResolvedUserAvatar(peerUid);
+      document.getElementById('call-status-text').textContent = `Starting ${type} call...`;
+      document.getElementById('webrtc-call-overlay').classList.remove('hidden');
+      if (state.currentUser && db) {
+        await addDoc(colRef('calls'), {
+          callerId: state.currentUser.uid,
+          receiverId: peerUid,
+          callType: type,
+          callStatus: 'ended',
+          startedAt: serverTimestamp()
+        }).catch(() => {});
+      }
+    };
+
+    window.endCurrentCall = () => {
+      document.getElementById('webrtc-call-overlay').classList.add('hidden');
+    };
+
+    function renderCallsHistory() {
+      const el = document.getElementById('calls-history-list');
+      if (!el) return;
+      const uid = state.currentUser?.uid;
+      el.innerHTML = state.callsHistory.map((c) => {
+        const peer = c.callerId === uid ? c.receiverId : c.callerId;
+        return `<div class="p-3 rounded-xl flex justify-between text-sm"><span>${escapeHtml(getResolvedUserName(peer))} (${c.callType || 'voice'})</span><span class="text-xs text-gray-400">${formatRelativeDate(c.startedAt)}</span></div>`;
+      }).join('') || `<p class="text-xs text-gray-400 p-4">No call logs yet.</p>`;
+    }
+
+    window.clearAllCallHistory = () => { state.callsHistory = []; renderCallsHistory(); };
+
+    window.copyMyChatzyNumber = () => {
+      if (state.profile?.chatzyNumber) copyTextToClipboard(state.profile.chatzyNumber, `Copied: ${state.profile.chatzyNumber}`);
+    };
+
+    window.toggleTheme = () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('chatzy_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-status-label').textContent = isDark ? 'Dark Active' : 'Light Active';
+    };
+
+    function applyWallpaperClass() {
+      const feed = document.getElementById('messages-feed');
+      feed.classList.remove('chat-wallpaper-default', 'chat-wallpaper-mint', 'chat-wallpaper-midnight', 'chat-wallpaper-warm');
+      feed.classList.add(`chat-wallpaper-${state.wallpaper}`);
+    }
+
+    window.setChatWallpaper = (wp) => {
+      state.wallpaper = wp;
+      localStorage.setItem('chatzy_wallpaper', wp);
+      applyWallpaperClass();
+      showToast("Wallpaper updated!", "success");
+    };
+
+    window.openSettingsSubpanel = (section) => {
+      const titleEl = document.getElementById('settings-subpanel-title');
+      const bodyEl = document.getElementById('settings-subpanel-body');
+      titleEl.textContent = 'Chats & Wallpaper';
+      bodyEl.innerHTML = `
+        <div class="space-y-4">
+          <p class="font-semibold text-xs uppercase text-gray-400">Select Chat Wallpaper</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setChatWallpaper('default')" class="h-14 rounded-xl chat-wallpaper-default border-2 border-[#00a884] text-[10px] font-bold">Classic</button>
+            <button onclick="setChatWallpaper('mint')" class="h-14 rounded-xl chat-wallpaper-mint border border-gray-300 text-[10px] font-bold">Mint</button>
+            <button onclick="setChatWallpaper('midnight')" class="h-14 rounded-xl chat-wallpaper-midnight border border-gray-300 text-[10px] font-bold">Slate</button>
+            <button onclick="setChatWallpaper('warm')" class="h-14 rounded-xl chat-wallpaper-warm border border-gray-300 text-[10px] font-bold">Warm</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('settings-subpanel-modal').classList.remove('hidden');
+    };
+  
+    // CHATZY EXPANSION PACK: splash, device PIN, themes, strict number search,
+    // voice notes, richer statuses and call controls.
+    const chatzyOriginalStatusPublisher = window.publishStatusUpdate;
+    let chatzyRecorder = null, chatzyAudioChunks = [], chatzyCallStartedAt = 0, chatzyCallTimer = null;
+    let chatzyCallMute = false, chatzyCallSpeaker = false, chatzyCallCamera = true;
+    const chatzyPinKey = () => `chatzy_pin_v1_${state.currentUser?.uid || 'guest'}`;
+    const chatzyAutoKey = () => `chatzy_auto_lock_${state.currentUser?.uid || 'guest'}`;
+    const chatzyThemeKey = () => `chatzy_visual_theme_${state.currentUser?.uid || 'guest'}`;
+
+    function chatzyHideSplash() {
+      const el = document.getElementById('chatzy-splash');
+      if (el) { el.style.transition = 'opacity .45s ease'; el.style.opacity = '0'; setTimeout(()=>el.remove(),470); }
+    }
+    document.getElementById('chatzy-splash-skip')?.addEventListener('click', chatzyHideSplash);
+    setTimeout(chatzyHideSplash, 2600);
+
+    async function chatzyHashPin(pin, salt) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+      return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    function chatzySetLocked(locked) {
+      const gate = document.getElementById('chatzy-lock-screen');
+      gate.classList.toggle('hidden',!locked); gate.classList.toggle('flex',locked);
+      if (locked) setTimeout(()=>document.getElementById('chatzy-unlock-pin')?.focus(),50);
+    }
+    async function chatzyUnlock() {
+      const pin=document.getElementById('chatzy-unlock-pin').value;
+      const rec=JSON.parse(localStorage.getItem(chatzyPinKey())||'null');
+      if (!rec || pin.length<4) return;
+      const hash=await chatzyHashPin(pin,rec.salt);
+      if (hash===rec.hash) {
+        sessionStorage.setItem('chatzy_unlocked_'+state.currentUser.uid,'1');
+        document.getElementById('chatzy-lock-error').textContent='';
+        document.getElementById('chatzy-unlock-pin').value='';
+        chatzySetLocked(false);
+      } else document.getElementById('chatzy-lock-error').textContent='Incorrect PIN. Try again.';
+    }
+    document.getElementById('chatzy-unlock-btn')?.addEventListener('click',chatzyUnlock);
+    document.getElementById('chatzy-unlock-pin')?.addEventListener('keydown',e=>{if(e.key==='Enter')chatzyUnlock();});
+    function chatzyShowSecuritySettings() {
+      const body=document.getElementById('settings-subpanel-body');
+      const saved=!!localStorage.getItem(chatzyPinKey());
+      const auto=localStorage.getItem(chatzyAutoKey())==='1';
+      body.innerHTML = `<section class="space-y-3">
+        <h4 class="font-bold text-base">Premium Lock</h4>
+        <p class="text-xs text-gray-500">PIN protection for this browser/device. Your PIN is stored as a salted PBKDF2 hash.</p>
+        <label class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-[#111b21]"><span>Auto-lock when app is reopened</span><input id="chatzy-auto-lock" type="checkbox" ${auto?'checked':''}></label>
+        <button id="chatzy-set-pin" class="w-full p-3 rounded-xl bg-[#00a884] text-white font-semibold">${saved?'Change PIN':'Set PIN'}</button>
+        <button id="chatzy-lock-now" class="w-full p-3 rounded-xl bg-gray-100 dark:bg-[#111b21] font-semibold">Lock Chatzy now</button>
+        <button id="chatzy-remove-pin" class="w-full p-3 rounded-xl text-red-500 border border-red-200">Disable PIN lock</button>
+        <hr class="border-gray-200 dark:border-gray-700"/>
+        <h4 class="font-bold">Appearance</h4>
+        <select id="chatzy-visual-theme" class="w-full p-3 rounded-xl bg-gray-100 dark:bg-[#111b21]"><option value="classic">WhatsApp Classic</option><option value="luxury">Premium Obsidian Emerald</option></select>
+      </section>`;
+      const theme=localStorage.getItem(chatzyThemeKey())||'classic';
+      document.getElementById('chatzy-visual-theme').value=theme;
+      document.getElementById('chatzy-visual-theme').onchange=e=>chatzyApplyVisualTheme(e.target.value);
+      document.getElementById('chatzy-auto-lock').onchange=e=>localStorage.setItem(chatzyAutoKey(),e.target.checked?'1':'0');
+      document.getElementById('chatzy-set-pin').onclick=async()=>{
+        const pin=prompt('Create a numeric PIN (4 to 8 digits):');
+        if(!/^\d{4,8}$/.test(pin||'')){showToast('PIN must contain 4 to 8 digits.','error');return;}
+        const confirmPin=prompt('Confirm your PIN:');
+        if(pin!==confirmPin){showToast('PINs do not match.','error');return;}
+        const salt=crypto.randomUUID();
+        const hash=await chatzyHashPin(pin,salt);
+        localStorage.setItem(chatzyPinKey(),JSON.stringify({salt,hash,version:1}));
+        showToast('Premium Lock PIN saved on this device.','success');chatzyShowSecuritySettings();
+      };
+      document.getElementById('chatzy-lock-now').onclick=()=>{closeModal('settings-subpanel-modal');chatzySetLocked(true);};
+      document.getElementById('chatzy-remove-pin').onclick=()=>{
+        if(confirm('Disable PIN lock on this device?')){localStorage.removeItem(chatzyPinKey());localStorage.removeItem(chatzyAutoKey());showToast('PIN lock disabled.','success');chatzyShowSecuritySettings();}
+      };
+    }
+    function chatzyApplyVisualTheme(theme) {
+      document.documentElement.classList.toggle('chatzy-luxury',theme==='luxury');
+      localStorage.setItem(chatzyThemeKey(),theme);
+      showToast(theme==='luxury'?'Premium theme enabled.':'Classic theme enabled.','success');
+    }
+    const originalOpenSettings=window.openSettingsSubpanel;
+    window.openSettingsSubpanel=(section)=>{
+      originalOpenSettings(section);
+      const body=document.getElementById('settings-subpanel-body');
+      body.insertAdjacentHTML('beforeend',`<div class="pt-4 border-t border-gray-200 dark:border-gray-700"><button id="chatzy-security-open" class="w-full text-left p-3 rounded-xl bg-gray-50 dark:bg-[#111b21] font-semibold">🔐 Premium Lock & Theme Settings</button></div>`);
+      document.getElementById('chatzy-security-open').onclick=chatzyShowSecuritySettings;
+    };
+    const chatzyOriginalShowAuthenticatedApp=showAuthenticatedApp;
+    showAuthenticatedApp=function(profile,user){
+      chatzyOriginalShowAuthenticatedApp(profile,user);
+      chatzyApplyVisualTheme(localStorage.getItem(chatzyThemeKey())||'classic');
+      if(localStorage.getItem(chatzyPinKey()) && localStorage.getItem(chatzyAutoKey())==='1' &&
+         !sessionStorage.getItem('chatzy_unlocked_'+user.uid)) chatzySetLocked(true);
+    };
+    // Theme preference is applied as soon as the account is available.
+    const chatzyApplyWhenReady=setInterval(()=>{
+      if(state.currentUser){chatzyApplyVisualTheme(localStorage.getItem(chatzyThemeKey())||'classic');clearInterval(chatzyApplyWhenReady);}
+    },250);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden && state.currentUser && localStorage.getItem(chatzyAutoKey())==='1' && localStorage.getItem(chatzyPinKey())) {
+        sessionStorage.removeItem('chatzy_unlocked_'+state.currentUser.uid);
+      } else if(!document.hidden && state.currentUser && localStorage.getItem(chatzyPinKey()) &&
+        (localStorage.getItem(chatzyAutoKey())==='1') && !sessionStorage.getItem('chatzy_unlocked_'+state.currentUser.uid)) chatzySetLocked(true);
+    });
+
+    // Exact 11-digit Chatzy-number lookup: never fuzzy-match a number.
+    const originalLiveLookup=window.liveSearchUsersAndContacts;
+    window.liveSearchUsersAndContacts=()=>{
+      const raw=(document.getElementById('contact-lookup-input')?.value||'').trim();
+      const digits=raw.replace(/\s/g,'');
+      if(/^03\d{9}$/.test(digits)) {
+        const user=Object.values(state.usersCache).find(u=>String(u.chatzyNumber||'')===digits);
+        const out=document.getElementById('new-chat-users-results');
+        if(!user || user.uid===state.currentUser?.uid) {
+          state.selectedLookupUser=null;
+          document.getElementById('save-contact-box')?.classList.add('hidden');
+          out.innerHTML=`<div class="p-8 text-center"><div class="text-3xl mb-2">🔎</div><p class="font-semibold text-sm">No user found with this number</p><p class="text-xs text-gray-400 mt-1">${escapeHtml(digits)}</p></div>`;
+          document.getElementById('new-chat-count-label').textContent='Exact number search';
+          return;
+        }
+      }
+      originalLiveLookup();
+    };
+    const originalCloudLookup=window.forceCloudUserLookup;
+    window.forceCloudUserLookup=async()=>{
+      const raw=(document.getElementById('contact-lookup-input').value||'').trim().replace(/\s/g,'');
+      if(/^03\d{9}$/.test(raw)) {
+        try {
+          const idx=await getDoc(docRef('uniqueNumbers',raw));
+          if(idx.exists() && idx.data()?.uid) {
+            const userSnap=await getDoc(docRef('users',idx.data().uid));
+            if(userSnap.exists()) state.usersCache[userSnap.id]={uid:userSnap.id,...userSnap.data()};
+            else delete state.usersCache[idx.data().uid];
+          }
+        } catch(e){console.warn('Exact number lookup failed',e);}
+        window.liveSearchUsersAndContacts(); return;
+      }
+      await originalCloudLookup();
+    };
+
+    // Voice messages stored in Firebase Storage; microphone is released after stop/cancel.
+    async function chatzySendVoice(blob,duration) {
+      if(!state.activeChatId||!state.currentUser||!storage)return;
+      const path=`chats/${state.activeChatId}/voice_${Date.now()}.webm`;
+      const audioRef=ref(storage,path);
+      await uploadBytes(audioRef,blob,{contentType:blob.type||'audio/webm'});
+      const mediaUrl=await getDownloadURL(audioRef);
+      await addDoc(colRef('messages'),{chatId:state.activeChatId,senderId:state.currentUser.uid,messageType:'audio',mediaUrl,duration,timestamp:serverTimestamp(),deliveryStatus:'delivered'});
+      const chat=state.chats.find(c=>c.id===state.activeChatId);
+      const updates={lastMessage:'🎙 Voice message',updatedAt:serverTimestamp()};
+      (chat?.participants||[]).forEach(p=>{if(p!==state.currentUser.uid)updates[`unreadCount.${p}`]=increment(1);});
+      await updateDoc(docRef('chats',state.activeChatId),updates);
+    }
+    document.getElementById('chatzy-voice-btn')?.addEventListener('click',async()=>{
+      const btn=document.getElementById('chatzy-voice-btn');
+      if(chatzyRecorder?.state==='recording'){chatzyRecorder.stop();btn.textContent='🎙';return;}
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showToast('Voice recording is not supported in this browser.','error');return;}
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        chatzyAudioChunks=[];
+        chatzyRecorder=new MediaRecorder(stream);
+        const started=Date.now();
+        chatzyRecorder.ondataavailable=e=>{if(e.data.size)chatzyAudioChunks.push(e.data);};
+        chatzyRecorder.onstop=async()=>{
+          stream.getTracks().forEach(t=>t.stop());
+          const blob=new Blob(chatzyAudioChunks,{type:chatzyRecorder.mimeType||'audio/webm'});
+          if(blob.size>0 && confirm('Send this voice message?')) {
+            try{await chatzySendVoice(blob,Math.round((Date.now()-started)/1000));showToast('Voice message sent.','success');}
+            catch(err){showToast('Voice upload failed: '+err.message,'error');}
+          }
+          btn.textContent='🎙';chatzyRecorder=null;
+        };
+        chatzyRecorder.start();btn.textContent='■';showToast('Recording… tap ■ to finish and send.','info');
+      }catch(err){showToast('Microphone permission is required: '+err.message,'error');}
+    });
+
+    // Render voice-message bubbles alongside existing text/photo/video bubbles.
+    const chatzyOriginalRender=renderMessagesFeed;
+    renderMessagesFeed=function(){
+      const feed=document.getElementById('messages-feed');
+      const uid=state.currentUser?.uid,chat=state.chats.find(c=>c.id===state.activeChatId),isGroup=Boolean(chat?.isGroup);
+      let lastDay='';
+      feed.innerHTML=state.activeMessages.map(m=>{
+        const mine=m.senderId===uid,day=getDateDayLabel(m.timestamp);
+        const divider=day!==lastDay?`<div class="flex justify-center my-2"><span class="px-3 py-1 rounded-full bg-white/90 dark:bg-[#202c33] text-[11px] text-gray-500 shadow">${day}</span></div>`:'';
+        lastDay=day;
+        let content='';
+        if(m.messageType==='audio'&&m.mediaUrl) content=`<div class="min-w-[210px]"><audio controls preload="metadata" src="${escapeHtml(m.mediaUrl)}" class="w-full"></audio><p class="text-[10px] opacity-70 mt-1">Voice message${m.duration?` · ${m.duration}s`:''}</p></div>`;
+        else if(m.messageType==='image'&&m.mediaUrl) content=`<img src="${escapeHtml(m.mediaUrl)}" class="max-h-64 rounded-xl object-contain mb-1"/>`;
+        else if(m.messageType==='video'&&m.mediaUrl) content=`<video src="${escapeHtml(m.mediaUrl)}" controls class="max-h-64 rounded-xl mb-1"></video>`;
+        else content=`<p class="text-sm whitespace-pre-wrap break-words">${formatMessageWithLinks(m.content||'')}</p>`;
+        return `${divider}<div class="flex ${mine?'justify-end':'justify-start'}"><div class="max-w-[82%] sm:max-w-[68%] px-3.5 py-2 ${mine?'bg-[#d9fdd3] dark:bg-[#005c4b] bubble-out':'bg-white dark:bg-[#202c33] bubble-in'}">${isGroup&&!mine?`<p class="text-[11px] font-bold text-[#00a884] mb-1">${escapeHtml(getResolvedUserName(m.senderId))}</p>`:''}${content}<div class="text-right text-[10px] text-gray-500 mt-1">${formatTimeOnly(m.timestamp)} ${mine?'✓✓':''}</div></div></div>`;
+      }).join('');
+      feed.scrollTop=feed.scrollHeight;
+    };
+
+    // Rich 24-hour status publishing and viewer.
+    const statusType=document.getElementById('chatzy-status-type');
+    const statusFile=document.getElementById('chatzy-status-file');
+    const statusFileBtn=document.getElementById('chatzy-status-file-btn');
+    statusType?.addEventListener('change',()=>{
+      const t=statusType.value;
+      document.getElementById('status-text-input').classList.toggle('hidden',t==='photo'||t==='video');
+      document.getElementById('chatzy-status-url').classList.toggle('hidden',t!=='link');
+      statusFileBtn.classList.toggle('hidden',t!=='photo'&&t!=='video');
+      statusFile.accept=t==='photo'?'image/*':'video/*';
+      document.getElementById('chatzy-status-hint').textContent=t==='video'?'Video limit: 20MB.':t==='photo'?'Choose a photo to share.':t==='link'?'Paste a valid https:// link.':'Text status expires after 24 hours.';
+    });
+    statusFileBtn?.addEventListener('click',()=>statusFile.click());
+    window.publishStatusUpdate=async()=>{
+      if(!state.currentUser||!db)return;
+      const type=statusType.value,text=document.getElementById('status-text-input').value.trim();
+      const color=document.getElementById('chatzy-status-color').value;
+      let payload={userId:state.currentUser.uid,mediaType:type,content:text,background:color,createdAt:serverTimestamp(),expiresAt:Date.now()+86400000};
+      try{
+        if(type==='text'&&!text){showToast('Write a status first.','error');return;}
+        if(type==='link'){
+          const raw=document.getElementById('chatzy-status-url').value.trim();
+          let url;try{url=new URL(raw);}catch{showToast('Enter a valid URL.','error');return;}
+          if(!['http:','https:'].includes(url.protocol)){showToast('Only HTTP/HTTPS links are allowed.','error');return;}
+          payload.url=url.href;
+        }
+        if(type==='photo'||type==='video'){
+          const file=statusFile.files[0];if(!file){showToast('Choose a file first.','error');return;}
+          if(type==='photo'&&!file.type.startsWith('image/')){showToast('Choose an image.','error');return;}
+          if(type==='video'&&(!file.type.startsWith('video/')||file.size>20*1024*1024)){showToast('Choose a video under 20MB.','error');return;}
+          let url;
+          const sr=ref(storage,`statuses/${state.currentUser.uid}/${Date.now()}_${file.name}`);
+          if(type==='photo'){
+            const data=await compressImageDataUrl(file,1080,.78);
+            const blob=await (await fetch(data)).blob();
+            await uploadBytes(sr,blob,{contentType:blob.type||'image/jpeg'});
+          } else {
+            await uploadBytes(sr,file,{contentType:file.type});
+          }
+          url=await getDownloadURL(sr);
+          payload.mediaUrl=url;payload.fileName=file.name;
+        }
+        await addDoc(colRef('statuses'),payload);
+        closeModal('create-status-modal');showToast('Status posted!','success');
+        document.getElementById('status-text-input').value='';statusFile.value='';
+      }catch(err){showToast('Status upload failed: '+err.message,'error');}
+    };
+    function chatzyOpenStatus(statusId){
+      const item=state.statuses.find(s=>s.id===statusId);if(!item)return;
+      const modal=document.createElement('div');modal.className='fixed inset-0 z-[150] bg-black text-white flex items-center justify-center p-5';modal.id='chatzy-status-viewer';
+      let body='';
+      if(item.mediaType==='photo')body=`<img src="${escapeHtml(item.mediaUrl||'')}" class="max-h-[75vh] max-w-full rounded-xl object-contain"/>`;
+      else if(item.mediaType==='video')body=`<video src="${escapeHtml(item.mediaUrl||'')}" controls autoplay class="max-h-[75vh] max-w-full rounded-xl"></video>`;
+      else if(item.mediaType==='link')body=`<div class="bg-white text-gray-900 rounded-2xl p-5 max-w-sm"><p>${escapeHtml(item.content||'')}</p><a class="text-blue-600 underline break-all" target="_blank" rel="noopener noreferrer" href="${escapeHtml(item.url||'')}">${escapeHtml(item.url||'')}</a></div>`;
+      else body=`<div class="text-center text-2xl font-bold max-w-xl p-8 rounded-2xl" style="background:${/^#[0-9a-f]{6}$/i.test(item.background||'')?item.background:'#008069'}">${escapeHtml(item.content||'')}</div>`;
+      modal.innerHTML=`<div class="absolute top-5 left-5 right-5"><div class="h-1 bg-white/30 rounded"><div class="h-1 bg-white rounded w-full"></div></div><p class="mt-3 text-sm">${escapeHtml(getResolvedUserName(item.userId))}</p></div><button class="absolute top-5 right-5 text-2xl" aria-label="Close">×</button><div>${body}</div>`;
+      modal.querySelector('button').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove();};document.body.appendChild(modal);
+    }
+    const oldRenderStatuses=renderStatusesTab;
+    renderStatusesTab=function(){
+      const el=document.getElementById('contacts-statuses-list');if(!el)return;
+      const grouped={};state.statuses.forEach(s=>(grouped[s.userId]??=[]).push(s));
+      el.innerHTML=Object.entries(grouped).map(([uid,items])=>`<button class="w-full text-left p-3 rounded-2xl bg-gray-50 dark:bg-[#202c33] flex items-center gap-3" data-status-id="${escapeHtml(items[items.length-1].id)}"><span class="w-11 h-11 rounded-full border-2 border-[#00a884] grid place-items-center">◉</span><span><b class="text-sm">${escapeHtml(getResolvedUserName(uid))}</b><small class="block text-gray-400">${items.length} update(s) · ${items[items.length-1].mediaType||'text'}</small></span></button>`).join('')||'<p class="text-xs text-gray-400">No recent updates.</p>';
+      el.querySelectorAll('[data-status-id]').forEach(b=>b.onclick=()=>chatzyOpenStatus(b.dataset.statusId));
+    };
+
+    // Call overlay controls and honest call state. Full remote calling requires a
+    // signaling backend/peer exchange; this UI does not pretend a call is connected.
+    window.toggleCallMute=()=>{chatzyCallMute=!chatzyCallMute;document.getElementById('chatzy-call-mute').textContent=chatzyCallMute?'Unmute':'Mute';};
+    window.toggleCallSpeaker=()=>{chatzyCallSpeaker=!chatzyCallSpeaker;document.getElementById('chatzy-call-speaker').textContent='Speaker: '+(chatzyCallSpeaker?'On':'Off');};
+    window.toggleCallCamera=()=>{chatzyCallCamera=!chatzyCallCamera;document.getElementById('chatzy-call-camera').textContent='Camera: '+(chatzyCallCamera?'On':'Off');};
+    const oldInitiateCall=window.initiateCall;
+    window.initiateCall=async(type)=>{
+      await oldInitiateCall(type);
+      chatzyCallStartedAt=Date.now();clearInterval(chatzyCallTimer);
+      document.getElementById('call-status-text').textContent='Waiting for call connection…';
+      document.getElementById('chatzy-call-timer').textContent='Connecting…';
+      chatzyCallTimer=setInterval(()=>{const sec=Math.floor((Date.now()-chatzyCallStartedAt)/1000);document.getElementById('chatzy-call-timer').textContent=`Call UI · ${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;},1000);
+    };
+    const oldEndCall=window.endCurrentCall;
+    window.endCurrentCall=()=>{clearInterval(chatzyCallTimer);chatzyCallTimer=null;oldEndCall();};
+
+</script>
+</body>
+</html>
